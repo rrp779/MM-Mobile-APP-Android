@@ -324,9 +324,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 
       if (response.statusCode != 200) {
+        String errMsg = "Unable to start payment. Please try again.";
+        try {
+          final errData = jsonDecode(response.body);
+          if (errData is Map && errData["error"] != null && errData["error"].toString().trim().isNotEmpty) {
+            errMsg = errData["error"].toString();
+          }
+        } catch (_) {}
         if (!mounted) return;
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Unable to start payment. Please try again.")),
+          SnackBar(
+            content: Text(errMsg),
+            backgroundColor: const Color(0xFFE11D48),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
         );
         return;
       }

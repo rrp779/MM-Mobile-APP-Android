@@ -149,6 +149,9 @@ class CartPage extends StatelessWidget {
     final lineId = line['id']?.toString() ?? "";
     final int? quantityAvailable =
         merchandise['quantityAvailable'] as int?;
+    final bool isOutOfStock =
+        (merchandise['availableForSale'] == false) ||
+        (quantityAvailable != null && quantityAvailable <= 0);
     final bool isMaxStockReached =
         quantityAvailable != null && qty >= quantityAvailable;
 
@@ -246,7 +249,23 @@ class CartPage extends StatelessWidget {
                 ),
 
                 /// ⚠️ STOCK WARNING LABEL
-                if (isMaxStockReached) ...[
+                if (isOutOfStock) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(Icons.error_outline, size: 14, color: Colors.red.shade700),
+                      const SizedBox(width: 4),
+                      Text(
+                        "Out of stock - please remove",
+                        style: TextStyle(
+                          color: Colors.red.shade700,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ] else if (isMaxStockReached) ...[
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -625,6 +644,41 @@ class CartPage extends StatelessWidget {
                 if (customer != null) {
                   final customerData = jsonDecode(customer);
                   await cart.updateBuyerIdentity(customerData["accessToken"]);
+                }
+
+                /// 🚫 BLOCK CHECKOUT IF ANY ITEM IS OUT OF STOCK
+                final List<String> unavailableItems = [];
+                for (final line in cart.lines) {
+                  final merchandise = line['merchandise'];
+                  final product = merchandise?['product'];
+                  final price = double.tryParse(merchandise?['price']?['amount']?.toString() ?? '0') ?? 0;
+                  final handle = product?['handle']?.toString().toLowerCase() ?? '';
+                  final title = product?['title']?.toString() ?? 'Product';
+                  final variantId = merchandise?['id']?.toString() ?? '';
+                  if (variantId.contains('68045778157872') || handle.contains('sca_clone') || handle.contains('freegift') || title.contains('🎁') || price <= 0) {
+                    continue;
+                  }
+                  final int qty = (line['quantity'] as num?)?.toInt() ?? 0;
+                  final int? avail = merchandise?['quantityAvailable'] as int?;
+                  final bool isAvail = merchandise?['availableForSale'] != false;
+                  if (!isAvail || qty <= 0 || (avail != null && (avail <= 0 || qty > avail))) {
+                    unavailableItems.add(title);
+                  }
+                }
+                if (unavailableItems.isNotEmpty) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "Out of stock: ${unavailableItems.join(', ')}. Please remove or update quantity before checkout.",
+                      ),
+                      backgroundColor: const Color(0xFFE11D48),
+                      behavior: SnackBarBehavior.floating,
+                      duration: const Duration(seconds: 4),
+                    ),
+                  );
+                  return;
                 }
 
                 /// ✅ CONTINUE CHECKOUT

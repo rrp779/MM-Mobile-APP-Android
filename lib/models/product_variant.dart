@@ -20,16 +20,15 @@ class ProductVariant {
     required this.selectedOptions,
   });
 
-  // ✅ ADD THIS HERE 👇
+  // ✅ Strictly respect stock availability
   bool get isOutOfStock {
-    // Ignore broken availableForSale when quantity is missing
-    if (quantityAvailable == null) {
-      return false; // 👈 assume in stock (fixes your Home issue)
+    if (inventoryPolicy?.toUpperCase() == "CONTINUE") return false;
+
+    if (quantityAvailable != null) {
+      return quantityAvailable! <= 0;
     }
 
-    if (inventoryPolicy == "CONTINUE") return false;
-
-    return quantityAvailable! <= 0;
+    return !availableForSale;
   }
 
   factory ProductVariant.fromJson(Map<String, dynamic> json) {
@@ -67,7 +66,9 @@ class ProductVariant {
       price: price,
       compareAt: compareAt,
       image: data['image']?['url']?.toString(),
-      availableForSale: data['availableForSale'] == true,
+      availableForSale: data.containsKey('availableForSale')
+          ? data['availableForSale'] == true
+          : true,
       quantityAvailable: data['quantityAvailable'],
       inventoryPolicy: data['inventoryPolicy']?.toString(),
       selectedOptions: (data['selectedOptions'] as List?)

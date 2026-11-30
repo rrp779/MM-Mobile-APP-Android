@@ -30,6 +30,8 @@ query GetWishlistProducts($ids: [ID!]!) {
         edges {
           node {
             id
+            availableForSale
+            quantityAvailable
             price { amount }
             compareAtPrice { amount }
              selectedOptions {
