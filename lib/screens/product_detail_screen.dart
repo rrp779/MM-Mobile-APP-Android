@@ -5,6 +5,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import '../providers/wishlist_provider.dart';
 import '../models/product.dart';
+import '../models/product_variant.dart';
 import '../graphql/product_detail_query.dart';
 import '../widgets/product_card.dart';
 import '../widgets/inner_page_app_bar.dart';
@@ -60,6 +61,184 @@ class _ProductDetailScreenState
     super.dispose();
   }
 
+
+  Map<String, List<String>> _extractOptionGroups(Product product) {
+    final Map<String, List<String>> groups = {};
+    for (final variant in product.variants) {
+      for (final opt in variant.selectedOptions) {
+        final name = opt['name']?.trim() ?? '';
+        final value = opt['value']?.trim() ?? '';
+        if (name.isEmpty || value.isEmpty) continue;
+        if (name.toLowerCase() == 'title' &&
+            value.toLowerCase() == 'default title') {
+          continue;
+        }
+        groups.putIfAbsent(name, () => []);
+        if (!groups[name]!.contains(value)) {
+          groups[name]!.add(value);
+        }
+      }
+    }
+    return groups;
+  }
+
+  Map<String, String> _selectedOptionMap(ProductVariant variant) {
+    final map = <String, String>{};
+    for (final opt in variant.selectedOptions) {
+      final name = opt['name']?.trim() ?? '';
+      final value = opt['value']?.trim() ?? '';
+      if (name.isNotEmpty && value.isNotEmpty) {
+        map[name] = value;
+      }
+    }
+    return map;
+  }
+
+  int _findVariantIndexForSelection(
+    Product product,
+    Map<String, String> desiredOptions,
+    String changedOptionName,
+    String changedOptionValue,
+  ) {
+    // 1. Exact match for all options
+    for (int i = 0; i < product.variants.length; i++) {
+      final optMap = _selectedOptionMap(product.variants[i]);
+      bool allMatch = true;
+      for (final entry in desiredOptions.entries) {
+        if (optMap[entry.key] != entry.value) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) return i;
+    }
+    // 2. Fallback: first available variant matching the tapped option
+    for (int i = 0; i < product.variants.length; i++) {
+      final optMap = _selectedOptionMap(product.variants[i]);
+      if (optMap[changedOptionName] == changedOptionValue &&
+          !product.variants[i].isOutOfStock) {
+        return i;
+      }
+    }
+    // 3. Fallback: any variant matching the tapped option
+    for (int i = 0; i < product.variants.length; i++) {
+      final optMap = _selectedOptionMap(product.variants[i]);
+      if (optMap[changedOptionName] == changedOptionValue) {
+        return i;
+      }
+    }
+    return selectedVariantIndex;
+  }
+
+  Widget _buildMultiOptionSelector(
+    Product product,
+    Map<String, List<String>> optionGroups,
+  ) {
+    final currentVariant = product.variants[selectedVariantIndex];
+    final currentSelections = _selectedOptionMap(currentVariant);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: optionGroups.entries.map((entry) {
+        final optionName = entry.key;
+        final values = entry.value;
+        final selectedValue = currentSelections[optionName] ?? '';
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                  children: [
+                    TextSpan(text: "${optionName.toUpperCase()} : "),
+                    TextSpan(
+                      text: selectedValue,
+                      style: const TextStyle(
+                        color: Color(0xFFEA0180),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: values.map((value) {
+                  final isSelected = selectedValue == value;
+                  final candidateOptions = Map<String, String>.from(currentSelections)
+                    ..[optionName] = value;
+                  final matchIndex = _findVariantIndexForSelection(
+                    product,
+                    candidateOptions,
+                    optionName,
+                    value,
+                  );
+                  final isOutOfStock = product.variants[matchIndex].isOutOfStock;
+
+                  return GestureDetector(
+                    onTap: isOutOfStock
+                        ? null
+                        : () {
+                            setState(() {
+                              selectedVariantIndex = matchIndex;
+                              currentImageIndex = 0;
+                            });
+                            if (_pageController.hasClients) {
+                              _pageController.animateToPage(
+                                0,
+                                duration: const Duration(milliseconds: 400),
+                                curve: Curves.easeInOut,
+                              );
+                            }
+                          },
+                    child: Opacity(
+                      opacity: isOutOfStock ? 0.45 : 1.0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? const Color(0xFFEA0180)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFFEA0180)
+                                : Colors.grey.shade300,
+                          ),
+                        ),
+                        child: Text(
+                          value,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: isSelected ? Colors.white : Colors.black87,
+                            decoration: isOutOfStock
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
 
   String _getPreviewText(String html, {int wordLimit = 40}) {
     final plainText = html
@@ -545,136 +724,147 @@ class _ProductDetailScreenState
 
                     /// ───── VARIANTS ─────
                     if (product.variantCount > 1)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                      Builder(
+                        builder: (context) {
+                          final optionGroups = _extractOptionGroups(product);
+                          if (optionGroups.length > 1) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: _buildMultiOptionSelector(product, optionGroups),
+                            );
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
 
-                            RichText(
-                              text: TextSpan(
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                ),
-                                children: [
-                                  const TextSpan(text: "Select Variant : "),
-                                  TextSpan(
-                                    text: product.variants[selectedVariantIndex].title,
+                                RichText(
+                                  text: TextSpan(
                                     style: const TextStyle(
-                                      color: Color(0xFFEA0180),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
                                     ),
+                                    children: [
+                                      const TextSpan(text: "Select Variant : "),
+                                      TextSpan(
+                                        text: product.variants[selectedVariantIndex].title,
+                                        style: const TextStyle(
+                                          color: Color(0xFFEA0180),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
+                                ),
 
-                            const SizedBox(height: 14),
+                                const SizedBox(height: 14),
 
-                            SizedBox(
-                              height: 60,
-                              child: ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: product.variantCount,
-                                itemBuilder: (context, index) {
+                                SizedBox(
+                                  height: 60,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: product.variantCount,
+                                    itemBuilder: (context, index) {
 
-                                  final variant = product.variants[index];
-                                  final isSelected = selectedVariantIndex == index;
-                                  final hasImage =
-                                      variant.image != null && variant.image!.isNotEmpty;
+                                      final variant = product.variants[index];
+                                      final isSelected = selectedVariantIndex == index;
+                                      final hasImage =
+                                          variant.image != null && variant.image!.isNotEmpty;
 
-                                  final isOutOfStock =
-                                  !(variant.availableForSale ?? true);
+                                      final isOutOfStock =
+                                      !(variant.availableForSale ?? true);
 
-                                  return GestureDetector(
-                                    onTap: isOutOfStock
-                                        ? null
-                                        : () {
-                                      setState(() {
-                                        selectedVariantIndex = index;
-                                        currentImageIndex = 0;
-                                      });
+                                      return GestureDetector(
+                                        onTap: isOutOfStock
+                                            ? null
+                                            : () {
+                                          setState(() {
+                                            selectedVariantIndex = index;
+                                            currentImageIndex = 0;
+                                          });
 
-                                      _pageController.animateToPage(
-                                        0,
-                                        duration: const Duration(milliseconds: 400),
-                                        curve: Curves.easeInOut,
-                                      );
-                                    },
-                                    child: Opacity(
-                                      opacity: isOutOfStock ? 0.5 : 1,
-                                      child: Stack(
-                                        children: [
-                                          Container(
-                                            width: 60,
-                                            height: 60,
-                                            margin: const EdgeInsets.only(right: 5),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: isSelected
-                                                    ? const Color(0xFFEA0180)
-                                                    : Colors.grey.shade300,
-                                              ),
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(8),
-                                              child: hasImage
-                                                  ? CachedNetworkImage(
-                                                imageUrl: variant.image!,
-                                                fit: BoxFit.contain,
-                                                memCacheWidth: 300,
-                                                placeholder: (_, __) => Container(
-                                                  color: Colors.grey.shade200,
-                                                ),
-                                                errorWidget: (_, __, ___) =>
-                                                const Icon(Icons.broken_image),
-                                              )
-                                                  : Center(
-                                                child: Text(
-                                                  variant.title,
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 2,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w600,
+                                          _pageController.animateToPage(
+                                            0,
+                                            duration: const Duration(milliseconds: 400),
+                                            curve: Curves.easeInOut,
+                                          );
+                                        },
+                                        child: Opacity(
+                                          opacity: isOutOfStock ? 0.5 : 1,
+                                          child: Stack(
+                                            children: [
+                                              Container(
+                                                width: 60,
+                                                height: 60,
+                                                margin: const EdgeInsets.only(right: 5),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  border: Border.all(
                                                     color: isSelected
                                                         ? const Color(0xFFEA0180)
-                                                        : Colors.black87,
+                                                        : Colors.grey.shade300,
                                                   ),
                                                 ),
-                                              ),
-                                            ),
-                                          ),
-
-                                          // ❌ Overlay when out of stock
-                                          if (isOutOfStock)
-                                            Positioned.fill(
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white.withOpacity(0.6),
+                                                child: ClipRRect(
                                                   borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                child: const Center(
-                                                  child: Icon(
-                                                    Icons.close,
-                                                    color: Colors.red,
-                                                    size: 28,
+                                                  child: hasImage
+                                                      ? CachedNetworkImage(
+                                                    imageUrl: variant.image!,
+                                                    fit: BoxFit.contain,
+                                                    memCacheWidth: 300,
+                                                    placeholder: (_, __) => Container(
+                                                      color: Colors.grey.shade200,
+                                                    ),
+                                                    errorWidget: (_, __, ___) =>
+                                                    const Icon(Icons.broken_image),
+                                                  )
+                                                      : Center(
+                                                    child: Text(
+                                                      variant.title,
+                                                      textAlign: TextAlign.center,
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: isSelected
+                                                            ? const Color(0xFFEA0180)
+                                                            : Colors.black87,
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
+
+                                              // ❌ Overlay when out of stock
+                                              if (isOutOfStock)
+                                                Positioned.fill(
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white.withOpacity(0.6),
+                                                      borderRadius: BorderRadius.circular(8),
+                                                    ),
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons.close,
+                                                        color: Colors.red,
+                                                        size: 28,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
 
                     const SizedBox(height: 5),
