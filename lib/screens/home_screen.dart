@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/home_provider.dart';
 import '../models/home_section.dart';
 import '../widgets/top_bar.dart';
+import '../widgets/winter_snow_overlay.dart';
 import '../widgets/main_bottom_bar.dart';
 import '../screens/collection_products_screen.dart';
 import '../widgets/product_card.dart';
@@ -134,7 +135,8 @@ class _HomeScreenState extends State<HomeScreen>
     context.select<HomeProvider, List<HomeSection>>((p) => p.sections);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor:
+          kEnableWinterTheme ? const Color(0xFFF2F8FF) : Colors.white,
       bottomNavigationBar: MainBottomBar(
         selectedIndex: selectedIndex,
         onItemSelected: (index) {
@@ -142,27 +144,53 @@ class _HomeScreenState extends State<HomeScreen>
           _handleNavigation(index);
         },
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            final provider = context.read<HomeProvider>();
-            // FIXED: Added forceRefresh: true
-            await provider.fetchSections(forceRefresh: true);
-          },
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : CustomScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              const SliverToBoxAdapter(child: HomeTopBar()),
-              ..._buildSections(sections),
-              SliverToBoxAdapter(child: _buildFeatureStrip()),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 80),
+      body: Stack(
+        children: [
+          if (kEnableWinterTheme)
+            Positioned.fill(
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFDDF0FF),
+                      Color(0xFFF2F8FF),
+                      Colors.white,
+                    ],
+                    stops: [0.0, 0.25, 0.6],
+                  ),
+                ),
               ),
-            ],
-          ) 
-        ),
+            ),
+          SafeArea(
+            child: RefreshIndicator(
+              color: const Color(0xFF1E73BE),
+              onRefresh: () async {
+                final provider = context.read<HomeProvider>();
+                // FIXED: Added forceRefresh: true
+                await provider.fetchSections(forceRefresh: true);
+              },
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : CustomScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  const SliverToBoxAdapter(child: HomeTopBar()),
+                  ..._buildSections(sections),
+                  SliverToBoxAdapter(child: _buildFeatureStrip()),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 80),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (kEnableWinterTheme)
+            const Positioned.fill(
+              child: WinterSnowOverlay(),
+            ),
+        ],
       ),
     );
   }
