@@ -1,3 +1,4 @@
+import '../widgets/winter_snow_overlay.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
@@ -161,7 +162,7 @@ class _ProductDetailScreenState
                     TextSpan(
                       text: selectedValue,
                       style: const TextStyle(
-                        color: Color(0xFFEA0180),
+                        color: kAppPrimaryColor,
                       ),
                     ),
                   ],
@@ -208,12 +209,12 @@ class _ProductDetailScreenState
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFEA0180)
+                              ? kAppPrimaryColor
                               : Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFFEA0180)
+                                ? kAppPrimaryColor
                                 : Colors.grey.shade300,
                           ),
                         ),
@@ -429,7 +430,7 @@ class _ProductDetailScreenState
                             review["rating"],
                                 (i) => const Icon(
                               Icons.star,
-                              color: Color(0xFFEA0180),
+                              color: kAppPrimaryColor,
                               size: 18,
                             ),
                           ),
@@ -751,7 +752,7 @@ class _ProductDetailScreenState
                                       TextSpan(
                                         text: product.variants[selectedVariantIndex].title,
                                         style: const TextStyle(
-                                          color: Color(0xFFEA0180),
+                                          color: kAppPrimaryColor,
                                         ),
                                       ),
                                     ],
@@ -802,7 +803,7 @@ class _ProductDetailScreenState
                                                   borderRadius: BorderRadius.circular(8),
                                                   border: Border.all(
                                                     color: isSelected
-                                                        ? const Color(0xFFEA0180)
+                                                        ? kAppPrimaryColor
                                                         : Colors.grey.shade300,
                                                   ),
                                                 ),
@@ -829,7 +830,7 @@ class _ProductDetailScreenState
                                                         fontSize: 10,
                                                         fontWeight: FontWeight.w600,
                                                         color: isSelected
-                                                            ? const Color(0xFFEA0180)
+                                                            ? kAppPrimaryColor
                                                             : Colors.black87,
                                                       ),
                                                     ),
@@ -915,7 +916,7 @@ class _ProductDetailScreenState
                                 Icon(
                                   Icons.verified_user_outlined,
                                   size: 20,
-                                  color: const Color(0xFFEA0180),
+                                  color: kAppPrimaryColor,
                                 ),
                                 SizedBox(height: 8),
                                 Text(
@@ -937,7 +938,7 @@ class _ProductDetailScreenState
                                 Icon(
                                   Icons.local_shipping_outlined,
                                   size: 20,
-                                  color: const Color(0xFFEA0180),
+                                  color: kAppPrimaryColor,
                                 ),
                                 SizedBox(height: 8),
                                 Text(
@@ -959,7 +960,7 @@ class _ProductDetailScreenState
                                 Icon(
                                   Icons.inventory_2_outlined,
                                   size: 20,
-                                  color: const Color(0xFFEA0180),
+                                  color: kAppPrimaryColor,
                                 ),
                                 SizedBox(height: 8),
                                 Text(
@@ -1029,7 +1030,7 @@ class _ProductDetailScreenState
                                       child: const Text(
                                         "Read More →",
                                         style: TextStyle(
-                                          color: Color(0xFFEA0180),
+                                          color: kAppPrimaryColor,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

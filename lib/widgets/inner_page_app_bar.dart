@@ -1,3 +1,4 @@
+import 'winter_snow_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../widgets/app_icon.dart';
@@ -163,7 +164,7 @@ class InnerPageAppBar extends StatelessWidget
                               child: Container(
                                 padding: const EdgeInsets.all(4),
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFFEA0180),
+                                  color: kAppPrimaryColor,
                                   shape: BoxShape.circle,
                                 ),
                                 constraints: const BoxConstraints(
@@ -231,7 +232,7 @@ class InnerPageAppBar extends StatelessWidget
                                   decoration:
                                   const BoxDecoration(
                                     color:
-                                    Color(0xFFEA0180),
+                                    kAppPrimaryColor,
                                     shape:
                                     BoxShape.circle,
                                   ),

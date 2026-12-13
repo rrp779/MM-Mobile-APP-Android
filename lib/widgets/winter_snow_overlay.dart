@@ -1,15 +1,20 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-/// Toggle this to false after winter to disable the snow overlay & winter tint.
+/// Toggle this to false after winter to switch the entire app back to pink
+/// and disable the falling snow overlay.
 const bool kEnableWinterTheme = true;
+
+/// Primary brand accent color (Winter Blue when winter theme is enabled, Pink otherwise).
+const Color kAppPrimaryColor =
+    kEnableWinterTheme ? Color(0xFF1E73BE) : Color(0xFFEA0180);
 
 class WinterSnowOverlay extends StatefulWidget {
   final int flakeCount;
 
   const WinterSnowOverlay({
     super.key,
-    this.flakeCount = 32,
+    this.flakeCount = 28,
   });
 
   @override
@@ -29,18 +34,18 @@ class _WinterSnowOverlayState extends State<WinterSnowOverlay>
       return _Snowflake(
         x: rng.nextDouble(),
         y: rng.nextDouble(),
-        radius: 2.0 + rng.nextDouble() * 3.5,
-        speed: 0.08 + rng.nextDouble() * 0.14,
+        radius: 5.0 + rng.nextDouble() * 5.5,
+        speed: 0.06 + rng.nextDouble() * 0.11,
         drift: (rng.nextDouble() - 0.5) * 0.04,
         phase: rng.nextDouble() * pi * 2,
-        opacity: 0.45 + rng.nextDouble() * 0.45,
-        isStar: rng.nextDouble() > 0.45,
+        rotationSpeed: (rng.nextDouble() - 0.5) * 2.0,
+        opacity: 0.72 + rng.nextDouble() * 0.28,
       );
     });
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 12),
+      duration: const Duration(seconds: 16),
     )..repeat();
   }
 
@@ -80,8 +85,8 @@ class _Snowflake {
   final double speed;
   final double drift;
   final double phase;
+  final double rotationSpeed;
   final double opacity;
-  final bool isStar;
 
   const _Snowflake({
     required this.x,
@@ -90,8 +95,8 @@ class _Snowflake {
     required this.speed,
     required this.drift,
     required this.phase,
+    required this.rotationSpeed,
     required this.opacity,
-    required this.isStar,
   });
 }
 
@@ -104,46 +109,64 @@ class _SnowPainter extends CustomPainter {
     required this.progress,
   });
 
+  void _drawCrystal(
+    Canvas canvas,
+    Offset center,
+    double r,
+    double rotation,
+    Paint paint,
+  ) {
+    for (int i = 0; i < 6; i++) {
+      final angle = rotation + (pi / 3) * i;
+      final cosA = cos(angle);
+      final sinA = sin(angle);
+      final tip = Offset(center.dx + cosA * r, center.dy + sinA * r);
+      canvas.drawLine(center, tip, paint);
+
+      // Small crystalline V-branches near the tip (matches website snowflakes)
+      final branchOrigin = Offset(
+        center.dx + cosA * (r * 0.58),
+        center.dy + sinA * (r * 0.58),
+      );
+      final branchLen = r * 0.34;
+      for (final side in const [-0.65, 0.65]) {
+        final bAngle = angle + side;
+        final bTip = Offset(
+          branchOrigin.dx + cos(bAngle) * branchLen,
+          branchOrigin.dy + sin(bAngle) * branchLen,
+        );
+        canvas.drawLine(branchOrigin, bTip, paint);
+      }
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final fillPaint = Paint()..style = PaintingStyle.fill;
-    final strokePaint = Paint()
+    final shadowPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    final whitePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round;
 
     for (final f in flakes) {
       final dy = ((f.y + progress * f.speed * 4) % 1.0) * size.height;
-      final sway = sin(progress * pi * 2 + f.phase) * 14 * (0.5 + f.drift.abs() * 10);
+      final sway =
+          sin(progress * pi * 2 + f.phase) * 16 * (0.5 + f.drift.abs() * 10);
       final dx = ((f.x * size.width) + sway) % size.width;
       final center = Offset(dx < 0 ? dx + size.width : dx, dy);
+      final rotation = f.phase + progress * pi * 2 * f.rotationSpeed;
 
-      // Soft icy blue-white color so flakes show nicely on both white & banners
-      final color = Color.lerp(
-        const Color(0xFF90CAF9),
-        Colors.white,
-        0.55,
-      )!.withOpacity(f.opacity);
+      // Subtle icy-blue halo so white crystals stay crisp on white backgrounds
+      shadowPaint.color = const Color(0xFF1E73BE).withValues(alpha: f.opacity * 0.25);
+      _drawCrystal(canvas, center, f.radius, rotation, shadowPaint);
 
-      if (f.isStar) {
-        strokePaint.color = color;
-        final r = f.radius * 1.45;
-        for (int i = 0; i < 3; i++) {
-          final angle = (pi / 3) * i;
-          final p1 = Offset(
-            center.dx + cos(angle) * r,
-            center.dy + sin(angle) * r,
-          );
-          final p2 = Offset(
-            center.dx - cos(angle) * r,
-            center.dy - sin(angle) * r,
-          );
-          canvas.drawLine(p1, p2, strokePaint);
-        }
-      } else {
-        fillPaint.color = color;
-        canvas.drawCircle(center, f.radius, fillPaint);
-      }
+      // Crisp white snowflake crystal
+      whitePaint.color = Colors.white.withValues(alpha: f.opacity);
+      _drawCrystal(canvas, center, f.radius, rotation, whitePaint);
     }
   }
 

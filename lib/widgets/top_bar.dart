@@ -1,3 +1,4 @@
+import 'winter_snow_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../widgets/app_icon.dart';
@@ -108,7 +109,7 @@ class HomeTopBar extends StatelessWidget {
                             const EdgeInsets.all(4),
                             decoration:
                             const BoxDecoration(
-                              color: Color(0xFFEA0180),
+                              color: kAppPrimaryColor,
                               shape: BoxShape.circle,
                             ),
                             constraints:
@@ -166,7 +167,7 @@ class HomeTopBar extends StatelessWidget {
                               key: ValueKey(cartProvider.totalQuantity),
                               padding: const EdgeInsets.all(4),
                               decoration: const BoxDecoration(
-                                color:const Color(0xFFEA0180),
+                                color:kAppPrimaryColor,
                                 shape: BoxShape.circle,
                               ),
                               constraints: const BoxConstraints(

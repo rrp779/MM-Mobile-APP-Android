@@ -1,3 +1,4 @@
+import 'winter_snow_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,7 +136,7 @@ class MainBottomBar extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                           decoration: isSelected
                               ? const BoxDecoration(
-                            color: Color(0xFFEA0180),
+                            color: kAppPrimaryColor,
                             shape: BoxShape.circle,
                           )
                               : null,
@@ -160,7 +161,7 @@ class MainBottomBar extends StatelessWidget {
                                 key: ValueKey(cartProvider.totalQuantity),
                                 padding: const EdgeInsets.all(4),
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFFEA0180),
+                                  color: kAppPrimaryColor,
                                   shape: BoxShape.circle,
                                 ),
                                 constraints: const BoxConstraints(
@@ -191,7 +192,7 @@ class MainBottomBar extends StatelessWidget {
                             ? FontWeight.bold
                             : FontWeight.normal,
                         color: isSelected
-                            ? const Color(0xFFEA0180)
+                            ? kAppPrimaryColor
                             : Colors.grey,
                       ),
                     ),

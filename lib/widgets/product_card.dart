@@ -1,3 +1,4 @@
+import 'winter_snow_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'app_icon.dart';
@@ -243,7 +244,7 @@ class _ProductCardState extends State<ProductCard> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: Color(0xFFEA0180),
+                      color: kAppPrimaryColor,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -330,7 +331,7 @@ class _ProductCardState extends State<ProductCard> {
                   height: 28,
                   child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEA0180),
+                  backgroundColor: kAppPrimaryColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
                   ),

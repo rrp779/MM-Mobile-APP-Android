@@ -1,3 +1,4 @@
+import 'winter_snow_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'app_icon.dart';
@@ -104,7 +105,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isOutOfStock
                       ? Colors.grey
-                      : const Color(0xFFEA0180),
+                      : kAppPrimaryColor,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
