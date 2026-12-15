@@ -38,7 +38,8 @@ class _ProductDetailScreenState
   int selectedVariantIndex = 0;
   int currentImageIndex = 0;
   int quantity = 1;
-  List<String> _comboSelectedShades = [];
+  List<Map<String, String>> _comboPickedItems = []; // [{variantId, label}]
+  String? _comboActivePrimary;
   late PageController _pageController;
   final ScrollController _thumbScrollController =
   ScrollController();
@@ -174,29 +175,31 @@ class _ProductDetailScreenState
     return null;
   }
 
-  String? _findShadeOptionName(
+  List<String> _findOtherOptionNames(
     Map<String, List<String>> optionGroups,
     String packOptionName,
   ) {
-    for (final key in optionGroups.keys) {
-      if (key != packOptionName) return key;
-    }
-    return null;
+    return optionGroups.keys.where((k) => k != packOptionName).toList();
   }
 
-  ProductVariant? _findSinglePackVariant(
-    Product product,
-    String packOptionName,
-    String singlePackValue,
-    String shadeOptionName,
-    String shadeValue,
-  ) {
+  ProductVariant? _findSinglePackVariantMulti({
+    required Product product,
+    required String packOptionName,
+    required String singlePackValue,
+    required String primaryOptionName,
+    required String primaryValue,
+    String? secondaryOptionName,
+    String? secondaryValue,
+  }) {
     for (final v in product.variants) {
       final optMap = _selectedOptionMap(v);
-      if (optMap[packOptionName] == singlePackValue &&
-          optMap[shadeOptionName] == shadeValue) {
-        return v;
+      if (optMap[packOptionName] != singlePackValue) continue;
+      if (optMap[primaryOptionName] != primaryValue) continue;
+      if (secondaryOptionName != null &&
+          optMap[secondaryOptionName] != secondaryValue) {
+        continue;
       }
+      return v;
     }
     return null;
   }
@@ -205,8 +208,10 @@ class _ProductDetailScreenState
     int comboCount,
     String packOptionName,
     String singlePackValue,
-    String shadeOptionName,
-    List<String> shadeValues,
+    String primaryOptionName,
+    List<String> primaryValues,
+    String? secondaryOptionName,
+    List<String> secondaryValues,
   })? _activeComboConfig(
     Product product,
     Map<String, List<String>> optionGroups,
@@ -217,8 +222,8 @@ class _ProductDetailScreenState
     final singlePackValue =
         _findSinglePackValue(optionGroups[packOptionName] ?? []);
     if (singlePackValue == null) return null;
-    final shadeOptionName = _findShadeOptionName(optionGroups, packOptionName);
-    if (shadeOptionName == null) return null;
+    final otherNames = _findOtherOptionNames(optionGroups, packOptionName);
+    if (otherNames.isEmpty) return null;
 
     final currentSelections =
         _selectedOptionMap(product.variants[selectedVariantIndex]);
@@ -226,15 +231,22 @@ class _ProductDetailScreenState
     final comboCount = _parseComboCount(selectedPack);
     if (comboCount == null) return null;
 
-    final shadeValues = optionGroups[shadeOptionName] ?? [];
-    if (shadeValues.isEmpty) return null;
+    final primaryName = otherNames[0];
+    final primaryValues = optionGroups[primaryName] ?? [];
+    if (primaryValues.isEmpty) return null;
+
+    final secondaryName = otherNames.length >= 2 ? otherNames[1] : null;
+    final secondaryValues =
+        secondaryName != null ? (optionGroups[secondaryName] ?? []) : <String>[];
 
     return (
       comboCount: comboCount,
       packOptionName: packOptionName,
       singlePackValue: singlePackValue,
-      shadeOptionName: shadeOptionName,
-      shadeValues: shadeValues,
+      primaryOptionName: primaryName,
+      primaryValues: primaryValues,
+      secondaryOptionName: secondaryName,
+      secondaryValues: secondaryValues,
     );
   }
 
@@ -244,19 +256,13 @@ class _ProductDetailScreenState
   ) {
     final cfg = _activeComboConfig(product, optionGroups);
     if (cfg == null) return null;
-    if (_comboSelectedShades.length < cfg.comboCount) return null;
+    if (_comboPickedItems.length < cfg.comboCount) return null;
 
     final Map<String, int> variantCounts = {};
-    for (final shade in _comboSelectedShades.take(cfg.comboCount)) {
-      final v = _findSinglePackVariant(
-        product,
-        cfg.packOptionName,
-        cfg.singlePackValue,
-        cfg.shadeOptionName,
-        shade,
-      );
-      if (v == null || v.isOutOfStock) return null;
-      variantCounts[v.id] = (variantCounts[v.id] ?? 0) + quantity;
+    for (final picked in _comboPickedItems.take(cfg.comboCount)) {
+      final vId = picked['variantId'] ?? '';
+      if (vId.isEmpty) return null;
+      variantCounts[vId] = (variantCounts[vId] ?? 0) + quantity;
     }
 
     return variantCounts.entries
@@ -270,21 +276,9 @@ class _ProductDetailScreenState
   ) {
     final currentVariant = product.variants[selectedVariantIndex];
     final currentSelections = _selectedOptionMap(currentVariant);
-
+    final comboCfg = _activeComboConfig(product, optionGroups);
+    final isMixMatchCombo = comboCfg != null;
     final packOptionName = _findPackOptionName(optionGroups);
-    final singlePackValue = packOptionName != null
-        ? _findSinglePackValue(optionGroups[packOptionName] ?? [])
-        : null;
-    final shadeOptionName = packOptionName != null
-        ? _findShadeOptionName(optionGroups, packOptionName)
-        : null;
-    final comboCount = packOptionName != null
-        ? _parseComboCount(currentSelections[packOptionName] ?? '')
-        : null;
-    final isMixMatchCombo = packOptionName != null &&
-        singlePackValue != null &&
-        shadeOptionName != null &&
-        comboCount != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +287,23 @@ class _ProductDetailScreenState
         final values = entry.value;
         final selectedValue = currentSelections[optionName] ?? '';
 
-        if (isMixMatchCombo && optionName == shadeOptionName) {
+        // Hide secondary option row (e.g. STYLE) when in 2-step combo mode
+        if (isMixMatchCombo &&
+            comboCfg.secondaryOptionName != null &&
+            optionName == comboCfg.secondaryOptionName) {
+          return <Widget>[];
+        }
+
+        if (isMixMatchCombo && optionName == comboCfg.primaryOptionName) {
+          final isTwoStep = comboCfg.secondaryOptionName != null;
+          final activePrimary = (_comboActivePrimary != null &&
+                  comboCfg.primaryValues.contains(_comboActivePrimary))
+              ? _comboActivePrimary!
+              : comboCfg.primaryValues.first;
+          final itemWord = isTwoStep
+              ? comboCfg.secondaryOptionName!.toUpperCase()
+              : comboCfg.primaryOptionName.toUpperCase();
+
           return [
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
@@ -319,7 +329,7 @@ class _ProductDetailScreenState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          "CHOOSE $comboCount ${optionName.toUpperCase()}S (${_comboSelectedShades.length}/$comboCount)",
+                          "CHOOSE ${comboCfg.comboCount} ${itemWord}S (${_comboPickedItems.length}/${comboCfg.comboCount})",
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -327,11 +337,11 @@ class _ProductDetailScreenState
                             color: Color(0xFF111827),
                           ),
                         ),
-                        if (_comboSelectedShades.isNotEmpty)
+                        if (_comboPickedItems.isNotEmpty)
                           GestureDetector(
                             onTap: () {
                               setState(() {
-                                _comboSelectedShades = [];
+                                _comboPickedItems = [];
                               });
                             },
                             child: const Text(
@@ -349,15 +359,15 @@ class _ProductDetailScreenState
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: List.generate(comboCount, (slotIndex) {
-                        final isFilled =
-                            slotIndex < _comboSelectedShades.length;
+                      children: List.generate(comboCfg.comboCount, (slotIndex) {
+                        final isFilled = slotIndex < _comboPickedItems.length;
                         if (isFilled) {
-                          final val = _comboSelectedShades[slotIndex];
+                          final val =
+                              _comboPickedItems[slotIndex]['label'] ?? '';
                           return GestureDetector(
                             onTap: () {
                               setState(() {
-                                _comboSelectedShades.removeAt(slotIndex);
+                                _comboPickedItems.removeAt(slotIndex);
                               });
                             },
                             child: Container(
@@ -414,7 +424,7 @@ class _ProductDetailScreenState
                             ),
                           ),
                           child: Text(
-                            "${slotIndex + 1}. Select ${optionName.toLowerCase()}",
+                            "${slotIndex + 1}. Select ${itemWord.toLowerCase()}",
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -424,100 +434,281 @@ class _ProductDetailScreenState
                         );
                       }),
                     ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: values.map((value) {
-                        final singleVar = _findSinglePackVariant(
-                          product,
-                          packOptionName,
-                          singlePackValue,
-                          shadeOptionName,
-                          value,
-                        );
-                        final isOutOfStock =
-                            singleVar == null || singleVar.isOutOfStock;
-                        final pickedCount = _comboSelectedShades
-                            .where((s) => s == value)
-                            .length;
-
-                        return GestureDetector(
-                          onTap: isOutOfStock
-                              ? null
-                              : () {
-                                  setState(() {
-                                    if (_comboSelectedShades.length <
-                                        comboCount) {
-                                      _comboSelectedShades.add(value);
-                                    } else {
-                                      _comboSelectedShades[comboCount - 1] =
-                                          value;
-                                    }
-                                  });
-                                },
-                          child: Opacity(
-                            opacity: isOutOfStock ? 0.4 : 1.0,
+                    if (isTwoStep) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        "1. SELECT ${comboCfg.primaryOptionName.toUpperCase()}",
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: comboCfg.primaryValues.map((val) {
+                          final isActive = val == activePrimary;
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _comboActivePrimary = val;
+                              });
+                            },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: pickedCount > 0
-                                    ? const Color(0xFFF3F4F6)
+                                color: isActive
+                                    ? const Color(0xFF111827)
                                     : Colors.white,
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: pickedCount > 0
+                                  color: isActive
                                       ? const Color(0xFF111827)
                                       : const Color(0xFFE2E8F0),
                                   width: 1.5,
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    value,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF111827),
-                                      decoration: isOutOfStock
-                                          ? TextDecoration.lineThrough
-                                          : TextDecoration.none,
-                                    ),
-                                  ),
-                                  if (pickedCount > 0) ...[
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF111827),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: Text(
-                                        "×$pickedCount",
-                                        style: const TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                              child: Text(
+                                val,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: isActive
+                                      ? Colors.white
+                                      : const Color(0xFF111827),
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "2. PICK ${comboCfg.secondaryOptionName!.toUpperCase()}",
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: comboCfg.secondaryValues.map((val) {
+                          final singleVar = _findSinglePackVariantMulti(
+                            product: product,
+                            packOptionName: comboCfg.packOptionName,
+                            singlePackValue: comboCfg.singlePackValue,
+                            primaryOptionName: comboCfg.primaryOptionName,
+                            primaryValue: activePrimary,
+                            secondaryOptionName: comboCfg.secondaryOptionName,
+                            secondaryValue: val,
+                          );
+                          final isOutOfStock =
+                              singleVar == null || singleVar.isOutOfStock;
+                          final pickedCount = singleVar == null
+                              ? 0
+                              : _comboPickedItems
+                                  .where((p) => p['variantId'] == singleVar.id)
+                                  .length;
+                          final shortPrimary = activePrimary
+                              .replaceAll(
+                                RegExp(r'Highlight\s*', caseSensitive: false),
+                                '',
+                              )
+                              .trim();
+                          final chipLabel = "$shortPrimary · $val";
+
+                          return GestureDetector(
+                            onTap: isOutOfStock
+                                ? null
+                                : () {
+                                    setState(() {
+                                      final entry = {
+                                        'variantId': singleVar.id,
+                                        'label': chipLabel,
+                                      };
+                                      if (_comboPickedItems.length <
+                                          comboCfg.comboCount) {
+                                        _comboPickedItems.add(entry);
+                                      } else {
+                                        _comboPickedItems[
+                                            comboCfg.comboCount - 1] = entry;
+                                      }
+                                    });
+                                  },
+                            child: Opacity(
+                              opacity: isOutOfStock ? 0.4 : 1.0,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: pickedCount > 0
+                                      ? const Color(0xFFF3F4F6)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: pickedCount > 0
+                                        ? const Color(0xFF111827)
+                                        : const Color(0xFFE2E8F0),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      val,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF111827),
+                                        decoration: isOutOfStock
+                                            ? TextDecoration.lineThrough
+                                            : TextDecoration.none,
+                                      ),
+                                    ),
+                                    if (pickedCount > 0) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF111827),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          "×$pickedCount",
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: values.map((value) {
+                          final singleVar = _findSinglePackVariantMulti(
+                            product: product,
+                            packOptionName: comboCfg.packOptionName,
+                            singlePackValue: comboCfg.singlePackValue,
+                            primaryOptionName: comboCfg.primaryOptionName,
+                            primaryValue: value,
+                          );
+                          final isOutOfStock =
+                              singleVar == null || singleVar.isOutOfStock;
+                          final pickedCount = singleVar == null
+                              ? 0
+                              : _comboPickedItems
+                                  .where((p) => p['variantId'] == singleVar.id)
+                                  .length;
+
+                          return GestureDetector(
+                            onTap: isOutOfStock
+                                ? null
+                                : () {
+                                    setState(() {
+                                      final entry = {
+                                        'variantId': singleVar.id,
+                                        'label': value,
+                                      };
+                                      if (_comboPickedItems.length <
+                                          comboCfg.comboCount) {
+                                        _comboPickedItems.add(entry);
+                                      } else {
+                                        _comboPickedItems[
+                                            comboCfg.comboCount - 1] = entry;
+                                      }
+                                    });
+                                  },
+                            child: Opacity(
+                              opacity: isOutOfStock ? 0.4 : 1.0,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: pickedCount > 0
+                                      ? const Color(0xFFF3F4F6)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: pickedCount > 0
+                                        ? const Color(0xFF111827)
+                                        : const Color(0xFFE2E8F0),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      value,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF111827),
+                                        decoration: isOutOfStock
+                                            ? TextDecoration.lineThrough
+                                            : TextDecoration.none,
+                                      ),
+                                    ),
+                                    if (pickedCount > 0) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF111827),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          "×$pickedCount",
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -575,7 +766,8 @@ class _ProductDetailScreenState
                                 selectedVariantIndex = matchIndex;
                                 currentImageIndex = 0;
                                 if (optionName == packOptionName) {
-                                  _comboSelectedShades = [];
+                                  _comboPickedItems = [];
+                                  _comboActivePrimary = null;
                                 }
                               });
                               if (_pageController.hasClients) {
@@ -1473,7 +1665,7 @@ class _ProductDetailScreenState
               final comboCfg = _activeComboConfig(product, optGroups);
               final remaining = comboCfg == null
                   ? 0
-                  : (comboCfg.comboCount - _comboSelectedShades.length)
+                  : (comboCfg.comboCount - _comboPickedItems.length)
                       .clamp(0, comboCfg.comboCount);
               return ProductBottomBar(
                 product: product,
@@ -1481,7 +1673,9 @@ class _ProductDetailScreenState
                 quantity: quantity,
                 comboVariantItems: _buildComboCartItems(product, optGroups),
                 comboRemainingCount: remaining,
-                comboOptionLabel: comboCfg?.shadeOptionName ?? 'SHADE',
+                comboOptionLabel: comboCfg?.secondaryOptionName ??
+                    comboCfg?.primaryOptionName ??
+                    'SHADE',
               );
             },
           ),
