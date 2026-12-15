@@ -232,6 +232,18 @@ class CartProvider with ChangeNotifier {
 
   /// ---------------- ADD TO CART ----------------
 
+  /// Add multiple variants (e.g. Mix & Match Combo of N individual shades)
+  Future<String?> addMultipleToCart(List<Map<String, dynamic>> items) async {
+    for (final item in items) {
+      final variantId = item['variantId']?.toString() ?? '';
+      final qty = (item['quantity'] as int?) ?? 1;
+      if (variantId.isEmpty || qty <= 0) continue;
+      final error = await addToCart(variantId: variantId, quantity: qty);
+      if (error != null) return error;
+    }
+    return null;
+  }
+
   Future<String?> addToCart({
     required String variantId,
     int quantity = 1,

@@ -12,12 +12,18 @@ class ProductBottomBar extends StatefulWidget {
   final Product product;
   final String selectedVariantId;
   final int quantity;
+  final List<Map<String, dynamic>>? comboVariantItems;
+  final int comboRemainingCount;
+  final String comboOptionLabel;
 
   const ProductBottomBar({
     super.key,
     required this.product,
     required this.selectedVariantId,
     required this.quantity,
+    this.comboVariantItems,
+    this.comboRemainingCount = 0,
+    this.comboOptionLabel = 'SHADE',
   });
 
   @override
@@ -36,6 +42,8 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
     );
 
     final isOutOfStock = selectedVariant.isOutOfStock;
+    final isComboIncomplete = widget.comboRemainingCount > 0;
+    final isDisabled = isOutOfStock || isComboIncomplete || isLoading;
 
     return SafeArea(
       child: Container(
@@ -103,7 +111,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isOutOfStock
+                  backgroundColor: (isOutOfStock || isComboIncomplete)
                       ? Colors.grey
                       : kAppPrimaryColor,
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -111,19 +119,24 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onPressed: (isOutOfStock || isLoading)
+                onPressed: isDisabled
                     ? null
                     : () async {
                   setState(() => isLoading = true);
 
                   try {
-                    final alreadyInCart =
-                    cartProvider.containsVariant(widget.selectedVariantId);
+                    final isCombo = widget.comboVariantItems != null &&
+                        widget.comboVariantItems!.isNotEmpty;
+                    final alreadyInCart = !isCombo &&
+                        cartProvider.containsVariant(widget.selectedVariantId);
 
-                    final error = await cartProvider.addToCart(
-                      variantId: widget.selectedVariantId,
-                      quantity: widget.quantity,
-                    );
+                    final error = isCombo
+                        ? await cartProvider
+                            .addMultipleToCart(widget.comboVariantItems!)
+                        : await cartProvider.addToCart(
+                            variantId: widget.selectedVariantId,
+                            quantity: widget.quantity,
+                          );
 
                     if (error != null) {
                       if (context.mounted) {
@@ -164,7 +177,11 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                   ),
                 )
                     : Text(
-                  isOutOfStock ? "OUT OF STOCK" : "ADD TO CART",
+                  isOutOfStock
+                      ? "OUT OF STOCK"
+                      : isComboIncomplete
+                          ? "SELECT ${widget.comboRemainingCount} MORE ${widget.comboOptionLabel.toUpperCase()}${widget.comboRemainingCount == 1 ? '' : 'S'}"
+                          : "ADD TO CART",
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
