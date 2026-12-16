@@ -8,6 +8,7 @@ import '../customer/customer_model.dart';
 import '../customer/customer_addresses.dart';
 import '../customer/customer_buy_again.dart';
 import '../customer/customer_coupons.dart';
+import '../customer/customer_wallet.dart';
 import 'package:provider/provider.dart';
 import '../widgets/app_icon.dart';
 
@@ -278,6 +279,23 @@ class _AccountPageState extends State<AccountPage> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => const CouponsPage(),
+                ),
+              );
+            },
+          ),
+
+          buildMenuItem(
+            const Icon(
+              Icons.account_balance_wallet_outlined,
+              size: 22,
+              color: Color(0xFFEA0180),
+            ),
+            "My Wallet & Rewards",
+                () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const CustomerWalletScreen(),
                 ),
               );
             },
