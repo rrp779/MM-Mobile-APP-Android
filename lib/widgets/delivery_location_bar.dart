@@ -1,0 +1,360 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+class DeliveryLocationBar extends StatefulWidget {
+  const DeliveryLocationBar({super.key});
+
+  @override
+  State<DeliveryLocationBar> createState() => _DeliveryLocationBarState();
+}
+
+class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
+  static const String _storageKey = 'mm_user_delivery_location';
+
+  String? _locationLabel;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrDetectLocation();
+  }
+
+  Future<void> _loadOrDetectLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_storageKey);
+      if (saved != null && saved.isNotEmpty) {
+        if (mounted) setState(() => _locationLabel = saved);
+        return;
+      }
+
+      // Silently auto-detect city & pincode once on first visit
+      final res = await http
+          .get(Uri.parse('https://ipapi.co/json/'))
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final city = (data['city'] ?? '').toString().trim();
+        final pin = (data['postal'] ?? '').toString().trim();
+        final label = [city, pin].where((s) => s.isNotEmpty).join(', ');
+        if (label.isNotEmpty) {
+          await prefs.setString(_storageKey, label);
+          if (mounted) setState(() => _locationLabel = label);
+        }
+      }
+    } catch (_) {
+      // Ignore silent network errors
+    }
+  }
+
+  Future<void> _saveLocation(String label) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey, label);
+    if (mounted) {
+      setState(() => _locationLabel = label);
+    }
+  }
+
+  void _openLocationSheet() {
+    final controller = TextEditingController();
+    String? errorMsg;
+    bool isLoading = false;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            Future<void> applyPincode() async {
+              final pin = controller.text.trim();
+              if (!RegExp(r'^\d{6}$').hasMatch(pin)) {
+                setSheetState(
+                  () => errorMsg = 'Please enter a valid 6-digit pincode.',
+                );
+                return;
+              }
+              setSheetState(() {
+                isLoading = true;
+                errorMsg = null;
+              });
+              try {
+                final res = await http
+                    .get(Uri.parse('https://api.postalpincode.in/pincode/$pin'))
+                    .timeout(const Duration(seconds: 8));
+                if (res.statusCode == 200) {
+                  final decoded = jsonDecode(res.body);
+                  if (decoded is List &&
+                      decoded.isNotEmpty &&
+                      decoded[0]['PostOffice'] is List &&
+                      (decoded[0]['PostOffice'] as List).isNotEmpty) {
+                    final office = decoded[0]['PostOffice'][0];
+                    final city = (office['District'] ?? office['Name'] ?? '')
+                        .toString()
+                        .trim();
+                    final label =
+                        [city, pin].where((s) => s.isNotEmpty).join(', ');
+                    await _saveLocation(label);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    return;
+                  }
+                }
+                setSheetState(() {
+                  isLoading = false;
+                  errorMsg = 'Pincode not found. Please check and try again.';
+                });
+              } catch (_) {
+                await _saveLocation(pin);
+                if (ctx.mounted) Navigator.pop(ctx);
+              }
+            }
+
+            Future<void> autoDetect() async {
+              setSheetState(() {
+                isLoading = true;
+                errorMsg = null;
+              });
+              try {
+                final res = await http
+                    .get(Uri.parse('https://ipapi.co/json/'))
+                    .timeout(const Duration(seconds: 8));
+                if (res.statusCode == 200) {
+                  final data = jsonDecode(res.body) as Map<String, dynamic>;
+                  final city = (data['city'] ?? '').toString().trim();
+                  final pin = (data['postal'] ?? '').toString().trim();
+                  final label =
+                      [city, pin].where((s) => s.isNotEmpty).join(', ');
+                  if (label.isNotEmpty) {
+                    await _saveLocation(label);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    return;
+                  }
+                }
+                setSheetState(() {
+                  isLoading = false;
+                  errorMsg =
+                      'Could not detect location. Please enter pincode.';
+                });
+              } catch (_) {
+                setSheetState(() {
+                  isLoading = false;
+                  errorMsg =
+                      'Could not detect location. Please enter pincode.';
+                });
+              }
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 18,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Choose your location',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 20),
+                        onPressed: () => Navigator.pop(ctx),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Enter your pincode or auto-detect your location for delivery.',
+                    style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280)),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: isLoading ? null : autoDetect,
+                      icon: const Icon(
+                        Icons.my_location,
+                        size: 16,
+                        color: Color(0xFFFC2779),
+                      ),
+                      label: const Text(
+                        'Use my current location',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFFC2779),
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFFF5F9),
+                        side: const BorderSide(
+                          color: Color(0xFFFC2779),
+                          width: 1.2,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: const [
+                      Expanded(child: Divider(color: Color(0xFFE5E7EB))),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          'OR',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                        ),
+                      ),
+                      Expanded(child: Divider(color: Color(0xFFE5E7EB))),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: controller,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          decoration: InputDecoration(
+                            counterText: '',
+                            hintText: 'Enter 6-digit pincode',
+                            hintStyle: const TextStyle(fontSize: 13),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFD1D5DB),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: isLoading ? null : applyPincode,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF111827),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 13,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Apply',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                  if (errorMsg != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      errorMsg!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFE11D48),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = _locationLabel != null
+        ? 'Deliver to $_locationLabel'
+        : 'Select delivery location';
+
+    return GestureDetector(
+      onTap: _openLocationSheet,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            bottom: BorderSide(color: Color(0xFFF1F5F9), width: 1),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.location_on,
+              size: 16,
+              color: Color(0xFFFC2779),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.keyboard_arrow_down,
+              size: 16,
+              color: Color(0xFF6B7280),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
