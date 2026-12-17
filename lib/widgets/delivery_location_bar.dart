@@ -21,6 +21,29 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
     _loadOrDetectLocation();
   }
 
+  Future<String?> _detectCityAndPin() async {
+    final endpoints = [
+      'https://ipwho.is/',
+      'https://ipapi.co/json/',
+      'http://ip-api.com/json/',
+    ];
+    for (final url in endpoints) {
+      try {
+        final res = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 6));
+        if (res.statusCode != 200) continue;
+        final data = jsonDecode(res.body);
+        if (data is! Map<String, dynamic>) continue;
+        final city = (data['city'] ?? '').toString().trim();
+        final pin = (data['postal'] ?? data['zip'] ?? '').toString().trim();
+        final label = [city, pin].where((s) => s.isNotEmpty).join(', ');
+        if (label.isNotEmpty) return label;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   Future<void> _loadOrDetectLocation() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -31,18 +54,10 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
       }
 
       // Silently auto-detect city & pincode once on first visit
-      final res = await http
-          .get(Uri.parse('https://ipapi.co/json/'))
-          .timeout(const Duration(seconds: 6));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body) as Map<String, dynamic>;
-        final city = (data['city'] ?? '').toString().trim();
-        final pin = (data['postal'] ?? '').toString().trim();
-        final label = [city, pin].where((s) => s.isNotEmpty).join(', ');
-        if (label.isNotEmpty) {
-          await prefs.setString(_storageKey, label);
-          if (mounted) setState(() => _locationLabel = label);
-        }
+      final label = await _detectCityAndPin();
+      if (label != null && label.isNotEmpty) {
+        await prefs.setString(_storageKey, label);
+        if (mounted) setState(() => _locationLabel = label);
       }
     } catch (_) {
       // Ignore silent network errors
@@ -120,34 +135,17 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
                 isLoading = true;
                 errorMsg = null;
               });
-              try {
-                final res = await http
-                    .get(Uri.parse('https://ipapi.co/json/'))
-                    .timeout(const Duration(seconds: 8));
-                if (res.statusCode == 200) {
-                  final data = jsonDecode(res.body) as Map<String, dynamic>;
-                  final city = (data['city'] ?? '').toString().trim();
-                  final pin = (data['postal'] ?? '').toString().trim();
-                  final label =
-                      [city, pin].where((s) => s.isNotEmpty).join(', ');
-                  if (label.isNotEmpty) {
-                    await _saveLocation(label);
-                    if (ctx.mounted) Navigator.pop(ctx);
-                    return;
-                  }
-                }
-                setSheetState(() {
-                  isLoading = false;
-                  errorMsg =
-                      'Could not detect location. Please enter pincode.';
-                });
-              } catch (_) {
-                setSheetState(() {
-                  isLoading = false;
-                  errorMsg =
-                      'Could not detect location. Please enter pincode.';
-                });
+              final label = await _detectCityAndPin();
+              if (label != null && label.isNotEmpty) {
+                await _saveLocation(label);
+                if (ctx.mounted) Navigator.pop(ctx);
+                return;
               }
+              setSheetState(() {
+                isLoading = false;
+                errorMsg =
+                    'Could not detect location. Please enter pincode.';
+              });
             }
 
             return Padding(
