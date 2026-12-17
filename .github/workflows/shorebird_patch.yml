@@ -57,7 +57,7 @@ jobs:
 
   patch-ios:
     if: inputs.platform == 'ios' || inputs.platform == 'all'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     env:
       SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
     steps:
