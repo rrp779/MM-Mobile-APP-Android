@@ -122,7 +122,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
     if (redeemable < 100) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('You need at least 100 points (₹1) to redeem.'),
+          content: Text('You need at least 100 points (₹0.10) to redeem.'),
         ),
       );
       return;
@@ -716,7 +716,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
           const Text(
             '• MM Wallet can not be used to purchase Gift Cards\n'
             '• MM Wallet & Reward credits have an expiry date, 1 year from date of credit\n'
-            '• 100 Reward Points = ₹1 discount on orders\n'
+            '• 1000 Reward Points = ₹1 discount on orders\n'
             '• Credit in wallet can not be transferred to a bank account',
             style: TextStyle(
               fontSize: 13,
@@ -793,8 +793,8 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                     )
                   : Text(
                       _pointsBalance >= 100
-                          ? 'Redeem ${(_pointsBalance ~/ 100) * 100} Points (₹${_pointsBalance ~/ 100} OFF)'
-                          : 'Earn 100 points to redeem (100 pts = ₹1)',
+                          ? 'Redeem ${(_pointsBalance ~/ 100) * 100} Points (₹${(((_pointsBalance ~/ 100) * 100) / 1000).toStringAsFixed((((_pointsBalance ~/ 100) * 100) % 1000 == 0) ? 0 : 2)} OFF)'
+                          : 'Earn 1000 points = ₹1 (min 100 pts to redeem)',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
