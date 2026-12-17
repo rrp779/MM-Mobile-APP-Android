@@ -10,16 +10,47 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _introController;
+  late final AnimationController _loopController;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _logoFade;
 
   @override
   void initState() {
     super.initState();
 
+    _introController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _logoScale = CurvedAnimation(
+      parent: _introController,
+      curve: Curves.easeOutBack,
+    );
+    _logoFade = CurvedAnimation(
+      parent: _introController,
+      curve: Curves.easeIn,
+    );
+    _introController.forward();
+
+    _loopController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
+
     /// 🔥 Run after first frame (important for iOS)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       startApp();
     });
+  }
+
+  @override
+  void dispose() {
+    _introController.dispose();
+    _loopController.dispose();
+    super.dispose();
   }
 
   Future<void> startApp() async {
@@ -61,59 +92,134 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-
-          /// 🔥 SAFE IMAGE (no crash)
-          Positioned.fill(
-            child: Image.asset(
-              'assets/splash.png',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
-                  Container(color: Colors.white), // 👈 fallback
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 1.0,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFFFF5F8),
+            ],
           ),
-
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.15),
-            ),
-          ),
-
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/icon.png',
-                  height: 90,
-                  errorBuilder: (_, __, ___) =>
-                  const SizedBox(), // 👈 prevent crash
-                ),
-                const SizedBox(height: 24),
-                const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(Color(0xFFEA0180)),
-                ),
-              ],
-            ),
-          ),
-
-          const Positioned(
-            bottom: 32,
-            left: 0,
-            right: 0,
-            child: Text(
-              'POWERED BY LIVEBLACK',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.black,
-                letterSpacing: 1.2,
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: Listenable.merge([_introController, _loopController]),
+                builder: (context, child) {
+                  return FadeTransition(
+                    opacity: _logoFade,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: SizedBox(
+                        width: 240,
+                        height: 170,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/logo.png',
+                              width: 210,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/icon.png',
+                                height: 100,
+                                errorBuilder: (_, __, ___) => const SizedBox(),
+                              ),
+                            ),
+                            _buildSparkle(
+                              top: 16,
+                              left: 18,
+                              phase: 0.0,
+                              size: 16,
+                            ),
+                            _buildSparkle(
+                              top: 10,
+                              right: 22,
+                              phase: 0.35,
+                              size: 18,
+                            ),
+                            _buildSparkle(
+                              bottom: 64,
+                              right: 14,
+                              phase: 0.7,
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-            ),
+              const SizedBox(height: 28),
+              AnimatedBuilder(
+                animation: _loopController,
+                builder: (context, _) {
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(3, (index) {
+                      final double t = (_loopController.value - index * 0.2) % 1.0;
+                      final double pulse =
+                          t < 0.5 ? (t * 2) : (1.0 - (t - 0.5) * 2);
+                      final double opacity = 0.25 + 0.75 * pulse.clamp(0.0, 1.0);
+                      final double scale = 0.8 + 0.35 * pulse.clamp(0.0, 1.0);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Transform.scale(
+                          scale: scale,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE91E79).withOpacity(opacity),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSparkle({
+    double? top,
+    double? bottom,
+    double? left,
+    double? right,
+    required double phase,
+    required double size,
+  }) {
+    final double t = (_loopController.value + phase) % 1.0;
+    final double wave = t < 0.5 ? (t * 2) : (1.0 - (t - 0.5) * 2);
+    final double opacity = (0.15 + 0.85 * wave).clamp(0.0, 1.0);
+    final double scale = (0.6 + 0.5 * wave).clamp(0.5, 1.1);
+
+    return Positioned(
+      top: top,
+      bottom: bottom,
+      left: left,
+      right: right,
+      child: Opacity(
+        opacity: opacity,
+        child: Transform.scale(
+          scale: scale,
+          child: Icon(
+            Icons.auto_awesome,
+            size: size,
+            color: const Color(0xFFE91E79),
+          ),
+        ),
       ),
     );
   }
