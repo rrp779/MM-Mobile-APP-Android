@@ -28,7 +28,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
+    _tabController = TabController(length: 2, vsync: this, initialIndex: 0);
     _fetchWallet();
   }
 
@@ -58,7 +58,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
     if (params.isEmpty) {
       setState(() {
         _isLoading = false;
-        _error = 'Please sign in to view your Makeup Mystery Rewards.';
+        _error = 'Please sign in to view your Makeup Mystery Wallet & Rewards.';
       });
       return;
     }
@@ -90,7 +90,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
         if (mounted) {
           setState(() {
             _isLoading = false;
-            _error = 'Could not load rewards right now.';
+            _error = 'Could not load wallet right now.';
           });
         }
       }
@@ -152,7 +152,9 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['error']?.toString() ?? 'Redeem failed')),
+            SnackBar(
+              content: Text(data['error']?.toString() ?? 'Redeem failed'),
+            ),
           );
         }
       }
@@ -165,6 +167,307 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
     } finally {
       if (mounted) setState(() => _isRedeeming = false);
     }
+  }
+
+  void _openTopUpSheet() {
+    final amountController = TextEditingController();
+    const amounts = [500, 1000, 1500, 2000, 2500];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final currentAmt = int.tryParse(amountController.text.trim()) ?? 0;
+            final isValid = currentAmt >= 100;
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 12,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD1D5DB),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Top up wallet',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: amounts.map((amt) {
+                      final selected = currentAmt == amt;
+                      return GestureDetector(
+                        onTap: () {
+                          amountController.text = amt.toString();
+                          setSheetState(() {});
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? const Color(0xFFFFF5F9)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: selected
+                                  ? const Color(0xFFFC2779)
+                                  : const Color(0xFFD1D5DB),
+                              width: 1.2,
+                            ),
+                          ),
+                          child: Text(
+                            '₹${amt.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},')}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: selected
+                                  ? const Color(0xFFFC2779)
+                                  : const Color(0xFF111827),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Custom top up',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: amountController,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setSheetState(() {}),
+                    decoration: InputDecoration(
+                      prefixText: '₹  ',
+                      hintText: 'Enter an amount (eg: 3000) (Required)',
+                      hintStyle: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF6B7280),
+                      ),
+                      filled: true,
+                      fillColor: const Color(0xFFF3F4F6),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: isValid
+                          ? () {
+                              Navigator.pop(ctx);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Wallet Top-Up (₹$currentAmt) will connect to Razorpay soon!',
+                                  ),
+                                ),
+                              );
+                            }
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFC2779),
+                        disabledBackgroundColor: const Color(0xFFD1D5DB),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Top up wallet',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openGiftCardSheet() {
+    final cardController = TextEditingController();
+    final pinController = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1D5DB),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Add gift card to wallet',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
+                ),
+              ),
+              const SizedBox(height: 18),
+              TextField(
+                controller: cardController,
+                decoration: InputDecoration(
+                  hintText: 'Enter gift card number (Required)',
+                  hintStyle: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6B7280),
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFF3F4F6),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: pinController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  hintText: 'PIN (Required)',
+                  hintStyle: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6B7280),
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFF3F4F6),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (cardController.text.trim().isEmpty ||
+                        pinController.text.trim().isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please enter both gift card number and PIN.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.pop(sheetCtx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Gift card redemption will be enabled once gift cards are active.',
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFC2779),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Add to wallet',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   String _formatDate(String? iso) {
@@ -181,7 +484,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
@@ -189,18 +492,21 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
         title: const Text(
           'My Wallet',
           style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.w700,
-            fontSize: 17,
+            color: Color(0xFF111827),
+            fontWeight: FontWeight.w600,
+            fontSize: 18,
           ),
         ),
         bottom: TabBar(
           controller: _tabController,
           labelColor: const Color(0xFFFC2779),
-          unselectedLabelColor: const Color(0xFF6B7280),
+          unselectedLabelColor: const Color(0xFF4B5563),
           indicatorColor: const Color(0xFFFC2779),
           indicatorWeight: 2.5,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          labelStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
           tabs: const [
             Tab(text: 'MM Wallet'),
             Tab(text: 'MM Rewards'),
@@ -232,91 +538,180 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
 
   Widget _buildWalletTab() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFECEEF1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/logo.png',
+                    height: 24,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'MM Wallet Balance',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                '₹${_walletBalanceInr.toStringAsFixed(0)}',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F6),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.account_balance_wallet,
-                        color: Color(0xFFFC2779), size: 22),
-                    SizedBox(width: 8),
-                    Text(
-                      'MM Wallet Balance',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                Row(
+                  children: const [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(Icons.currency_rupee,
+                              size: 18, color: Color(0xFF4B5563)),
+                          SizedBox(width: 8),
+                          Text('Instant refunds',
+                              style: TextStyle(
+                                  fontSize: 13, color: Color(0xFF4B5563))),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(Icons.percent,
+                              size: 18, color: Color(0xFF4B5563)),
+                          SizedBox(width: 8),
+                          Text('Special offers',
+                              style: TextStyle(
+                                  fontSize: 13, color: Color(0xFF4B5563))),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                Text(
-                  '₹${_walletBalanceInr.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111827),
-                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: const [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(Icons.bolt, size: 18, color: Color(0xFF4B5563)),
+                          SizedBox(width: 8),
+                          Text('Quick checkout',
+                              style: TextStyle(
+                                  fontSize: 13, color: Color(0xFF4B5563))),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(Icons.account_balance_wallet_outlined,
+                              size: 18, color: Color(0xFF4B5563)),
+                          SizedBox(width: 8),
+                          Text('All funds in one',
+                              style: TextStyle(
+                                  fontSize: 13, color: Color(0xFF4B5563))),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.flash_on, size: 16, color: Color(0xFF64748B)),
-                      SizedBox(width: 8),
-                      Text('Instant refunds', style: TextStyle(fontSize: 13)),
-                    ],
+          ),
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: _openTopUpSheet,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Text(
+                    'For faster checkouts',
+                    style: TextStyle(fontSize: 15, color: Color(0xFF111827)),
                   ),
-                  SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Icon(Icons.local_offer_outlined,
-                          size: 16, color: Color(0xFF64748B)),
-                      SizedBox(width: 8),
-                      Text('Special offers & quick checkout',
-                          style: TextStyle(fontSize: 13)),
-                    ],
+                  Text(
+                    'Top up wallet',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFC2779),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Please note',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              '• Reward points expire 1 year from date of credit.\n'
-              '• 100 Reward Points = ₹1 discount on orders.\n'
-              '• Wallet credits cannot be transferred to a bank account.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF6B7280),
-                height: 1.6,
+          ),
+          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          InkWell(
+            onTap: _openGiftCardSheet,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Text(
+                    'Have a gift card?',
+                    style: TextStyle(fontSize: 15, color: Color(0xFF111827)),
+                  ),
+                  Text(
+                    'Add to wallet',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFC2779),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          const SizedBox(height: 22),
+          const Text(
+            'Please note',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14.5,
+              color: Color(0xFF111827),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            '• MM Wallet can not be used to purchase Gift Cards\n'
+            '• MM Wallet & Reward credits have an expiry date, 1 year from date of credit\n'
+            '• 100 Reward Points = ₹1 discount on orders\n'
+            '• Credit in wallet can not be transferred to a bank account',
+            style: TextStyle(
+              fontSize: 13,
+              color: Color(0xFF4B5563),
+              height: 1.7,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -325,92 +720,85 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
     return RefreshIndicator(
       onRefresh: _fetchWallet,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFECEEF1)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.stars_rounded,
-                            color: Color(0xFFFC2779), size: 22),
-                        const SizedBox(width: 8),
-                        Text(
-                          'MM Rewards ($_pointsBalance points)',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '₹${_rupeeValue.toStringAsFixed(_rupeeValue % 1 == 0 ? 0 : 2)}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: (_pointsBalance >= 100 && !_isRedeeming)
-                        ? _redeemPoints
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFC2779),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: _isRedeeming
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            _pointsBalance >= 100
-                                ? 'Redeem ${(_pointsBalance ~/ 100) * 100} Points (₹${_pointsBalance ~/ 100} OFF)'
-                                : 'Earn 100 points to redeem (100 pts = ₹1)',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/logo.png',
+                    height: 24,
+                    fit: BoxFit.contain,
                   ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'MM Rewards ($_pointsBalance points)',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                '₹${_rupeeValue.toStringAsFixed(_rupeeValue % 1 == 0 ? 0 : 2)}',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: (_pointsBalance >= 100 && !_isRedeeming)
+                  ? _redeemPoints
+                  : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFC2779),
+                disabledBackgroundColor: const Color(0xFFD1D5DB),
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                elevation: 0,
+              ),
+              child: _isRedeeming
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      _pointsBalance >= 100
+                          ? 'Redeem ${(_pointsBalance ~/ 100) * 100} Points (₹${_pointsBalance ~/ 100} OFF)'
+                          : 'Earn 100 points to redeem (100 pts = ₹1)',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           const Text(
             'Transaction History',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: Color(0xFF111827),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           if (_transactions.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -430,24 +818,20 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFECEEF1)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF5F9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.card_giftcard,
-                        color: Color(0xFFFC2779),
-                        size: 18,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/icon.png',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -458,24 +842,25 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                           Text(
                             (txn['title'] ?? txn['type'] ?? 'Reward').toString(),
                             style: const TextStyle(
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
+                              color: Color(0xFF111827),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             (txn['referenceId'] ?? '').toString(),
                             style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF6B7280),
+                              fontSize: 12,
+                              color: Color(0xFF4B5563),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             'Txn ID ${txn['txnId'] ?? ''}',
                             style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF9CA3AF),
+                              fontSize: 11.5,
+                              color: Color(0xFF6B7280),
                             ),
                           ),
                         ],
@@ -487,7 +872,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                         Text(
                           '${isCredit ? '+' : '-'}₹${inr.abs().toStringAsFixed(inr % 1 == 0 ? 0 : 2)}',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 14.5,
                             fontWeight: FontWeight.w700,
                             color: isCredit
                                 ? const Color(0xFF16A34A)
@@ -498,15 +883,16 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                         Text(
                           _formatDate(txn['createdAt']?.toString()),
                           style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF6B7280),
+                            fontSize: 12,
+                            color: Color(0xFF111827),
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           '${pts.abs()} points',
                           style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF9CA3AF),
+                            fontSize: 11.5,
+                            color: Color(0xFF6B7280),
                           ),
                         ),
                       ],
