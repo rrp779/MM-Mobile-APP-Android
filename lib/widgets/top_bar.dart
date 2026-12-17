@@ -8,6 +8,7 @@ import '../widgets/animated_search_bar.dart';
 import '../providers/cart_provider.dart';
 import '../screens/cart_page.dart';
 import '../providers/notification_provider.dart';
+import 'delivery_location_bar.dart';
 class HomeTopBar extends StatelessWidget {
   const HomeTopBar({super.key});
   @override
@@ -26,7 +27,14 @@ class HomeTopBar extends StatelessWidget {
             children: [
               Image.asset(
                 'assets/logo.png',
-                height: 28,
+                height: 24,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: DeliveryLocationBar(compact: true),
+                ),
               ),
               Row(
                 children: [

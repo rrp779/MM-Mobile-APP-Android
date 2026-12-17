@@ -4,7 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DeliveryLocationBar extends StatefulWidget {
-  const DeliveryLocationBar({super.key});
+  final bool compact;
+  const DeliveryLocationBar({super.key, this.compact = false});
 
   @override
   State<DeliveryLocationBar> createState() => _DeliveryLocationBarState();
@@ -311,7 +312,49 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
   Widget build(BuildContext context) {
     final label = _locationLabel != null
         ? 'Deliver to $_locationLabel'
-        : 'Select delivery location';
+        : 'Select location';
+
+    if (widget.compact) {
+      return GestureDetector(
+        onTap: _openLocationSheet,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF5F9),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0xFFFCE7F3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.location_on,
+                size: 13,
+                color: Color(0xFFFC2779),
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF111827),
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.keyboard_arrow_down,
+                size: 14,
+                color: Color(0xFF6B7280),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       onTap: _openLocationSheet,

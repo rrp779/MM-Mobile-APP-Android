@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/home_provider.dart';
 import '../models/home_section.dart';
 import '../widgets/top_bar.dart';
-import '../widgets/delivery_location_bar.dart';
 import '../widgets/winter_snow_overlay.dart';
 import '../widgets/main_bottom_bar.dart';
 import '../screens/collection_products_screen.dart';
@@ -178,7 +177,6 @@ class _HomeScreenState extends State<HomeScreen>
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
                   const SliverToBoxAdapter(child: HomeTopBar()),
-                  const SliverToBoxAdapter(child: DeliveryLocationBar()),
                   ..._buildSections(sections),
                   SliverToBoxAdapter(child: _buildFeatureStrip()),
                   const SliverToBoxAdapter(
