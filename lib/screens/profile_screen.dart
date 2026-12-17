@@ -285,10 +285,11 @@ class _AccountPageState extends State<AccountPage> {
           ),
 
           buildMenuItem(
-            const Icon(
-              Icons.account_balance_wallet_outlined,
+            AppIcon(
+              isActive: false,
+              outlinePath: 'assets/icons/WalletOutline.svg',
+              filledPath: 'assets/icons/WalletOutline.svg',
               size: 22,
-              color: Color(0xFFEA0180),
             ),
             "My Wallet & Rewards",
                 () {

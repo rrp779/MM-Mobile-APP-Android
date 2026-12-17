@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../config/backend_config.dart';
 import '../providers/auth_provider.dart';
+import 'customer_model.dart';
 
 class CustomerWalletScreen extends StatefulWidget {
   const CustomerWalletScreen({super.key});
@@ -39,13 +40,25 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
   }
 
   Map<String, String> _customerQueryParams() {
-    final auth = context.read<AuthProvider>();
-    final customer = auth.customer;
+    Map? customer;
+    try {
+      customer = context.read<CustomerModel>().customer;
+    } catch (_) {}
+    if (customer == null || customer.isEmpty) {
+      try {
+        customer = context.read<AuthProvider>().customer;
+      } catch (_) {}
+    }
+
     final params = <String, String>{};
     if (customer != null) {
       final id = (customer['id'] ?? '').toString().trim();
       final email = (customer['email'] ?? '').toString().trim();
-      final phone = (customer['phone'] ?? '').toString().trim();
+      final phone = (customer['phone'] ??
+              customer['defaultAddress']?['phone'] ??
+              '')
+          .toString()
+          .trim();
       if (id.isNotEmpty) params['customerId'] = id;
       if (email.isNotEmpty) params['email'] = email;
       if (phone.isNotEmpty) params['phone'] = phone;
