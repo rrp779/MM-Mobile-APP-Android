@@ -53,7 +53,7 @@ jobs:
         run: shorebird doctor --verbose
 
       - name: Shorebird Release Android
-        run: shorebird release android
+        run: shorebird release android --flutter-version=3.41.6
 
       - name: Upload Android Release Artifacts
         uses: actions/upload-artifact@v4
