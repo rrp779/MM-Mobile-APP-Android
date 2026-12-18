@@ -29,13 +29,6 @@ class HomeTopBar extends StatelessWidget {
                 'assets/logo.png',
                 height: 24,
               ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: DeliveryLocationBar(compact: true),
-                ),
-              ),
               Row(
                 children: [
                   Stack(
@@ -203,6 +196,8 @@ class HomeTopBar extends StatelessWidget {
             ],
           ),
         ),
+
+        const DeliveryLocationBar(),
 
         // ───────── SEARCH BAR ─────────
         const AnimatedSearchBar(),
