@@ -120,12 +120,20 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            Image.asset(
-                              'assets/icon.png',
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const SizedBox(),
+                            ColorFiltered(
+                              colorFilter: const ColorFilter.mode(
+                                Colors.transparent,
+                                BlendMode.multiply,
+                              ),
+                              child: Image.asset(
+                                'assets/icon.png',
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.contain,
+                                colorBlendMode: BlendMode.multiply,
+                                color: const Color(0xFFFFF9FB),
+                                errorBuilder: (_, __, ___) => const SizedBox(),
+                              ),
                             ),
                             _buildSparkle(
                               top: 6,
