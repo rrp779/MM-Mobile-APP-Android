@@ -360,13 +360,8 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
       onTap: _openLocationSheet,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            bottom: BorderSide(color: Color(0xFFF1F5F9), width: 1),
-          ),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        color: Colors.transparent,
         child: Row(
           children: [
             const Icon(
