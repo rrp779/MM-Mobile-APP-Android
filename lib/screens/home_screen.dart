@@ -172,12 +172,7 @@ class _HomeScreenState extends State<HomeScreen>
                 await provider.fetchSections(forceRefresh: true);
               },
               child: isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation(Color(0xFFE91E79)),
-                      ),
-                    )
+                  ? const SizedBox.shrink()
                   : CustomScrollView(
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
