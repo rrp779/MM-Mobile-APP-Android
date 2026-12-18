@@ -121,15 +121,11 @@ class _SplashScreenState extends State<SplashScreen>
                           alignment: Alignment.center,
                           children: [
                             Image.asset(
-                              'assets/logo.png',
-                              width: 110,
-                              height: 110,
+                              'assets/icon.png',
+                              width: 100,
+                              height: 100,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                'assets/icon.png',
-                                height: 95,
-                                errorBuilder: (_, __, ___) => const SizedBox(),
-                              ),
+                              errorBuilder: (_, __, ___) => const SizedBox(),
                             ),
                             _buildSparkle(
                               top: 6,
