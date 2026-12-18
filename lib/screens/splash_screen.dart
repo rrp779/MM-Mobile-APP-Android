@@ -122,29 +122,30 @@ class _SplashScreenState extends State<SplashScreen>
                           children: [
                             Image.asset(
                               'assets/logo.png',
-                              width: 210,
+                              width: 110,
+                              height: 110,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => Image.asset(
                                 'assets/icon.png',
-                                height: 100,
+                                height: 95,
                                 errorBuilder: (_, __, ___) => const SizedBox(),
                               ),
                             ),
                             _buildSparkle(
-                              top: 16,
-                              left: 18,
+                              top: 6,
+                              left: 42,
                               phase: 0.0,
                               size: 16,
                             ),
                             _buildSparkle(
-                              top: 10,
-                              right: 22,
+                              top: 2,
+                              right: 44,
                               phase: 0.35,
                               size: 18,
                             ),
                             _buildSparkle(
-                              bottom: 64,
-                              right: 14,
+                              bottom: 24,
+                              right: 38,
                               phase: 0.7,
                               size: 14,
                             ),
@@ -154,6 +155,44 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 8),
+              FadeTransition(
+                opacity: _logoFade,
+                child: const Column(
+                  children: [
+                    Text(
+                      'Makeup',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A1A1A),
+                        height: 1.05,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    Text(
+                      'Mystery',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A1A1A),
+                        height: 1.05,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'FOR THE CURATOR IN YOU',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF4B5563),
+                        letterSpacing: 2.2,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 28),
               AnimatedBuilder(
