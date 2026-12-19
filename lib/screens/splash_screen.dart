@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:video_player/video_player.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../main.dart';
 import 'home_screen.dart';
 
@@ -11,102 +11,255 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  late final VideoPlayerController _controller;
-  bool _initialized = false;
-  bool _navigated = false;
-  RemoteMessage? _initialMessage;
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _introController;
+  late final AnimationController _loopController;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _logoFade;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset('assets/splash_video.mp4');
+
+    _introController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _logoScale = CurvedAnimation(
+      parent: _introController,
+      curve: Curves.easeOutBack,
+    );
+    _logoFade = CurvedAnimation(
+      parent: _introController,
+      curve: Curves.easeIn,
+    );
+    _introController.forward();
+
+    _loopController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startApp();
+      startApp();
     });
   }
 
-  Future<void> _startApp() async {
-    // Read initial notification concurrently
-    try {
-      _initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-    } catch (e) {
-      debugPrint('[SplashScreen] Error reading initial message: $e');
-    }
-
-    try {
-      await _controller.initialize();
-      await _controller.setVolume(0.0);
-      if (mounted) {
-        setState(() {
-          _initialized = true;
-        });
-      }
-      _controller.addListener(_onVideoTick);
-      await _controller.play();
-
-      // Safety fallback in case video listener doesn't fire
-      final duration = _controller.value.duration;
-      final waitMs = duration.inMilliseconds > 0
-          ? duration.inMilliseconds + 250
-          : 4000;
-      Future.delayed(Duration(milliseconds: waitMs), _goHome);
-    } catch (e) {
-      debugPrint('[SplashScreen] Video init error: $e');
-      Future.delayed(const Duration(milliseconds: 1200), _goHome);
-    }
+  @override
+  void dispose() {
+    _introController.dispose();
+    _loopController.dispose();
+    super.dispose();
   }
 
-  void _onVideoTick() {
-    if (!_controller.value.isInitialized) return;
-    final pos = _controller.value.position;
-    final dur = _controller.value.duration;
-    if (dur.inMilliseconds > 0 && pos >= dur) {
-      _goHome();
-    }
-  }
+  Future<void> startApp() async {
+    RemoteMessage? initialMessage;
 
-  void _goHome() {
-    if (_navigated || !mounted) return;
-    _navigated = true;
+    try {
+      await Future.wait([
+        Future.delayed(const Duration(milliseconds: 1800)),
+        () async {
+          try {
+            initialMessage =
+                await FirebaseMessaging.instance.getInitialMessage();
+          } catch (e) {
+            debugPrint("[SplashScreen] Error reading initial message: $e");
+          }
+        }(),
+      ]);
+    } catch (e) {
+      debugPrint("[SplashScreen] Splash error: $e");
+    }
+
+    if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),
     );
 
-    if (_initialMessage != null) {
-      saveNotificationToProvider(_initialMessage!);
+    if (initialMessage != null) {
+      saveNotificationToProvider(initialMessage!);
       Future.delayed(const Duration(milliseconds: 300), () {
-        handleNotificationNavigation(_initialMessage!);
+        handleNotificationNavigation(initialMessage!);
       });
     }
   }
 
   @override
-  void dispose() {
-    _controller.removeListener(_onVideoTick);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: _initialized
-          ? SizedBox.expand(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 1.0,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFFFF5F8),
+            ],
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: Listenable.merge([_introController, _loopController]),
+                builder: (context, _) {
+                  return FadeTransition(
+                    opacity: _logoFade,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: SizedBox(
+                        width: 220,
+                        height: 115,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/icon.png',
+                              width: 100,
+                              height: 100,
+                              fit: BoxFit.contain,
+                              colorBlendMode: BlendMode.multiply,
+                              color: const Color(0xFFFFF9FB),
+                              errorBuilder: (_, __, ___) => const SizedBox(),
+                            ),
+                            _buildSparkle(
+                              top: 12,
+                              left: 34,
+                              phase: 0.0,
+                              size: 16,
+                            ),
+                            _buildSparkle(
+                              top: 6,
+                              right: 36,
+                              phase: 0.35,
+                              size: 14,
+                            ),
+                            _buildSparkle(
+                              bottom: 18,
+                              right: 30,
+                              phase: 0.7,
+                              size: 12,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 6),
+              FadeTransition(
+                opacity: _logoFade,
+                child: const Column(
+                  children: [
+                    Text(
+                      'Makeup',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A1A1A),
+                        height: 1.05,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    Text(
+                      'Mystery',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A1A1A),
+                        height: 1.05,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'FOR THE CURATOR IN YOU',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF4B5563),
+                        letterSpacing: 2.2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            )
-          : const SizedBox.expand(),
+              const SizedBox(height: 28),
+              AnimatedBuilder(
+                animation: _loopController,
+                builder: (context, _) {
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(3, (index) {
+                      final double t =
+                          (_loopController.value - index * 0.2) % 1.0;
+                      final double pulse =
+                          t < 0.5 ? (t * 2) : (1.0 - (t - 0.5) * 2);
+                      final double opacity =
+                          (0.25 + 0.75 * pulse).clamp(0.0, 1.0);
+                      final double scale =
+                          (0.8 + 0.35 * pulse).clamp(0.8, 1.15);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Transform.scale(
+                          scale: scale,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color:
+                                  const Color(0xFFE91E79).withOpacity(opacity),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSparkle({
+    double? top,
+    double? bottom,
+    double? left,
+    double? right,
+    required double phase,
+    required double size,
+  }) {
+    final double t = (_loopController.value + phase) % 1.0;
+    final double wave = t < 0.5 ? (t * 2) : (1.0 - (t - 0.5) * 2);
+    final double opacity = (0.15 + 0.85 * wave).clamp(0.0, 1.0);
+    final double scale = (0.6 + 0.5 * wave).clamp(0.5, 1.1);
+
+    return Positioned(
+      top: top,
+      bottom: bottom,
+      left: left,
+      right: right,
+      child: Opacity(
+        opacity: opacity,
+        child: Transform.scale(
+          scale: scale,
+          child: SvgPicture.string(
+            '<svg viewBox="0 0 24 24" fill="#E91E79"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/></svg>',
+            width: size,
+            height: size,
+          ),
+        ),
+      ),
     );
   }
 }
