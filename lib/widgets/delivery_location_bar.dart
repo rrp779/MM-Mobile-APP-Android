@@ -55,8 +55,52 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
         return;
       }
 
-      // Silently auto-detect city & pincode once on first visit
-      final label = await _detectCityAndPin();
+      // Prompt for device location permission on first launch (like Nykaa)
+      String? label;
+      try {
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (serviceEnabled) {
+          var perm = await Geolocator.checkPermission();
+          if (perm == LocationPermission.denied) {
+            perm = await Geolocator.requestPermission();
+          }
+          if (perm == LocationPermission.whileInUse ||
+              perm == LocationPermission.always) {
+            final pos = await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.medium,
+                timeLimit: Duration(seconds: 8),
+              ),
+            );
+            final res = await http
+                .get(
+                  Uri.parse(
+                    'https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.latitude}&lon=${pos.longitude}',
+                  ),
+                  headers: {'User-Agent': 'MakeupMysteryApp/1.0'},
+                )
+                .timeout(const Duration(seconds: 8));
+            if (res.statusCode == 200) {
+              final data = jsonDecode(res.body);
+              final addr = (data['address'] as Map?) ?? {};
+              final city = (addr['city'] ??
+                      addr['town'] ??
+                      addr['village'] ??
+                      addr['state_district'] ??
+                      '')
+                  .toString()
+                  .trim();
+              final pin = (addr['postcode'] ?? '').toString().trim();
+              final gpsLabel =
+                  [city, pin].where((s) => s.isNotEmpty).join(', ');
+              if (gpsLabel.isNotEmpty) label = gpsLabel;
+            }
+          }
+        }
+      } catch (_) {}
+
+      // Fallback to IP geolocation if GPS permission denied or unavailable
+      label ??= await _detectCityAndPin();
       if (label != null && label.isNotEmpty) {
         await prefs.setString(_storageKey, label);
         if (mounted) setState(() => _locationLabel = label);
