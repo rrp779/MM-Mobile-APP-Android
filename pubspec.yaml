@@ -65,5 +65,6 @@ flutter:
     - assets/icon.png
     - assets/logo.png
     - assets/splash.png
+    - assets/splash_video.mp4
     - assets/icons/
     - assets/pink-background.png
