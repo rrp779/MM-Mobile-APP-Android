@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../main.dart';
 import 'home_screen.dart';
 
@@ -155,30 +156,30 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: 6),
               FadeTransition(
                 opacity: _logoFade,
-                child: const Column(
+                child: Column(
                   children: [
                     Text(
                       'Makeup',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1A1A1A),
+                      style: GoogleFonts.comfortaa(
+                        fontSize: 33,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1A1A1A),
                         height: 1.05,
                         letterSpacing: -0.5,
                       ),
                     ),
                     Text(
                       'Mystery',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1A1A1A),
+                      style: GoogleFonts.comfortaa(
+                        fontSize: 33,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1A1A1A),
                         height: 1.05,
                         letterSpacing: -0.5,
                       ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
+                    const SizedBox(height: 6),
+                    const Text(
                       'FOR THE CURATOR IN YOU',
                       style: TextStyle(
                         fontSize: 10.5,
