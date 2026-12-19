@@ -119,14 +119,22 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            Image.asset(
-                              'assets/icon.png',
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.contain,
-                              colorBlendMode: BlendMode.multiply,
-                              color: const Color(0xFFFFF9FB),
-                              errorBuilder: (_, __, ___) => const SizedBox(),
+                            ColorFiltered(
+                              colorFilter: const ColorFilter.matrix([
+                                1.08, 0, 0, 0, 0,
+                                0, 1.08, 0, 0, 0,
+                                0, 0, 1.08, 0, 0,
+                                0, 0, 0, 1, 0,
+                              ]),
+                              child: Image.asset(
+                                'assets/icon.png',
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.contain,
+                                colorBlendMode: BlendMode.multiply,
+                                color: const Color(0xFFFFFFFF),
+                                errorBuilder: (_, __, ___) => const SizedBox(),
+                              ),
                             ),
                             _buildSparkle(
                               top: 12,
@@ -162,7 +170,7 @@ class _SplashScreenState extends State<SplashScreen>
                       'Makeup',
                       style: GoogleFonts.comfortaa(
                         fontSize: 33,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: const Color(0xFF1A1A1A),
                         height: 1.05,
                         letterSpacing: -0.5,
@@ -172,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
                       'Mystery',
                       style: GoogleFonts.comfortaa(
                         fontSize: 33,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: const Color(0xFF1A1A1A),
                         height: 1.05,
                         letterSpacing: -0.5,
