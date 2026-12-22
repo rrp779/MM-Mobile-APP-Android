@@ -321,6 +321,32 @@ class _ProductCardState extends State<ProductCard> {
                 ),
               ),
 
+              if (product.price > 0)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, right: 8, top: 4),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF5F9),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFFCE7F3)),
+                    ),
+                    child: Text(
+                      'Earn ${product.price.round()} pts',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFE91E79),
+                      ),
+                    ),
+                  ),
+                ),
+
               const SizedBox(height: 6),
 
           /// BUTTON WITH LOADER
