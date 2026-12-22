@@ -562,7 +562,7 @@ class _CollectionProductsScreenState extends State<CollectionProductsScreen> {
             selected
                 ? const CircleAvatar(
               radius: 12,
-              backgroundColor: Color(0xFFEA0180),
+              backgroundColor: Color(0xFF7A0E2E),
               child: Icon(Icons.check, size: 16, color: Colors.white),
             )
                 : Container(

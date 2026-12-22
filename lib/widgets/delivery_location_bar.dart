@@ -237,20 +237,20 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
                       icon: const Icon(
                         Icons.my_location,
                         size: 16,
-                        color: Color(0xFFFC2779),
+                        color: Color(0xFF7A0E2E),
                       ),
                       label: const Text(
                         'Use my current location',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFFC2779),
+                          color: Color(0xFF7A0E2E),
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFFFFF5F9),
                         side: const BorderSide(
-                          color: Color(0xFFFC2779),
+                          color: Color(0xFF7A0E2E),
                           width: 1.2,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -375,7 +375,7 @@ class _DeliveryLocationBarState extends State<DeliveryLocationBar> {
               const Icon(
                 Icons.location_on,
                 size: 13,
-                color: Color(0xFFFC2779),
+                color: Color(0xFF7A0E2E),
               ),
               const SizedBox(width: 4),
               Flexible(

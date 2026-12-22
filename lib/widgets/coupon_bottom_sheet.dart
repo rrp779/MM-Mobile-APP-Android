@@ -204,7 +204,7 @@ class _CouponBottomSheetState extends State<CouponBottomSheet> {
                       "APPLY",
                       style: TextStyle(
                         fontSize: scale(context, 13),
-                        color: const Color(0xFFEA0180),
+                        color: const Color(0xFF7A0E2E),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

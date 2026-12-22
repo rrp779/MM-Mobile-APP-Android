@@ -175,7 +175,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEA0180),
+              backgroundColor: const Color(0xFF7A0E2E),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -345,7 +345,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'flash_sale':
         return const Color(0xFFFF6D00); // Electric Amber / Orange
       case 'promotional':
-        return const Color(0xFFEA0180); // Brand Pink
+        return const Color(0xFF7A0E2E); // Brand Pink
       case 'order_placed':
       case 'order_confirmed':
         return const Color(0xFF2E7D32); // Green
@@ -353,7 +353,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'out_for_delivery':
         return const Color(0xFF0288D1); // Blue
       case 'order_delivered':
-        return const Color(0xFFEA0180); // Brand Pink
+        return const Color(0xFF7A0E2E); // Brand Pink
       case 'order_cancelled':
         return const Color(0xFFD32F2F); // Red
       case 'order_refunded':
@@ -361,7 +361,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'payment_failed':
         return const Color(0xFFE65100); // Dark Orange
       default:
-        return const Color(0xFFEA0180); // Brand Pink
+        return const Color(0xFF7A0E2E); // Brand Pink
     }
   }
 
@@ -505,10 +505,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
       body: _isLoading && allItems.isEmpty
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFEA0180)),
+              child: CircularProgressIndicator(color: Color(0xFF7A0E2E)),
             )
           : RefreshIndicator(
-              color: const Color(0xFFEA0180),
+              color: const Color(0xFF7A0E2E),
               onRefresh: _fetchRemoteNotifications,
               child: allItems.isEmpty
                   ? ListView(
@@ -523,13 +523,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(20),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEA0180).withValues(alpha: 0.08),
+                                    color: const Color(0xFF7A0E2E).withValues(alpha: 0.08),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
                                     Icons.notifications_none_outlined,
                                     size: 54,
-                                    color: Color(0xFFEA0180),
+                                    color: Color(0xFF7A0E2E),
                                   ),
                                 ),
                                 const SizedBox(height: 16),

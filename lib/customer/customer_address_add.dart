@@ -47,7 +47,7 @@ class _CustomerAddressAddState extends State<CustomerAddressAdd> {
 
 			focusedBorder: OutlineInputBorder(
 				borderRadius: BorderRadius.circular(10),
-				borderSide: const BorderSide(color: Color(0xFFEA0180)),
+				borderSide: const BorderSide(color: Color(0xFF7A0E2E)),
 			),
 		);
 	}
@@ -328,7 +328,7 @@ class _CustomerAddressAddState extends State<CustomerAddressAdd> {
 								child: ElevatedButton(
 										style: ElevatedButton.styleFrom(
 											backgroundColor:
-											const  Color(0xFFEA0180),
+											const  Color(0xFF7A0E2E),
 											shape: RoundedRectangleBorder(
 												borderRadius:
 												BorderRadius.circular(10),

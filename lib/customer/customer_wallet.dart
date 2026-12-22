@@ -252,7 +252,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: selected
-                                  ? const Color(0xFFFC2779)
+                                  ? const Color(0xFF7A0E2E)
                                   : const Color(0xFFD1D5DB),
                               width: 1.2,
                             ),
@@ -263,7 +263,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: selected
-                                  ? const Color(0xFFFC2779)
+                                  ? const Color(0xFF7A0E2E)
                                   : const Color(0xFF111827),
                             ),
                           ),
@@ -321,7 +321,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                             }
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFC2779),
+                        backgroundColor: const Color(0xFF7A0E2E),
                         disabledBackgroundColor: const Color(0xFFD1D5DB),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -459,7 +459,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFC2779),
+                    backgroundColor: const Color(0xFF7A0E2E),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -512,9 +512,9 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFFFC2779),
+          labelColor: const Color(0xFF7A0E2E),
           unselectedLabelColor: const Color(0xFF4B5563),
-          indicatorColor: const Color(0xFFFC2779),
+          indicatorColor: const Color(0xFF7A0E2E),
           indicatorWeight: 2.5,
           labelStyle: const TextStyle(
             fontWeight: FontWeight.w700,
@@ -671,7 +671,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFFC2779),
+                      color: Color(0xFF7A0E2E),
                     ),
                   ),
                 ],
@@ -695,7 +695,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFFC2779),
+                      color: Color(0xFF7A0E2E),
                     ),
                   ),
                 ],
@@ -774,7 +774,7 @@ class _CustomerWalletScreenState extends State<CustomerWalletScreen>
                   ? _redeemPoints
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFC2779),
+                backgroundColor: const Color(0xFF7A0E2E),
                 disabledBackgroundColor: const Color(0xFFD1D5DB),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(

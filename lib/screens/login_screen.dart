@@ -382,7 +382,7 @@ class _CustomerLoginRegisterState extends State<CustomerLoginRegister>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFEA0180)),
+        borderSide: const BorderSide(color: Color(0xFF7A0E2E)),
       ),
     );
   }
@@ -530,7 +530,7 @@ class _CustomerLoginRegisterState extends State<CustomerLoginRegister>
                               ? _registerResendCountdown
                               : _loginResendCountdown) ==
                           0
-                      ? const Color(0xFFEA0180)
+                      ? const Color(0xFF7A0E2E)
                       : Colors.grey,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
@@ -733,7 +733,7 @@ class _CustomerLoginRegisterState extends State<CustomerLoginRegister>
                             child: ElevatedButton(
                               onPressed: loading ? null : register,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFEA0180),
+                                backgroundColor: const Color(0xFF7A0E2E),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),

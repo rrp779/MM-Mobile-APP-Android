@@ -263,7 +263,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       if (_isLoading) {
         return const Center(
           child: CircularProgressIndicator(
-            color: Color(0xFFEA0180),
+            color: Color(0xFF7A0E2E),
           ),
         );
       }
@@ -278,7 +278,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
               ElevatedButton(
                 onPressed: _fetchBrands,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEA0180),
+                  backgroundColor: const Color(0xFF7A0E2E),
                 ),
                 child: const Text("Retry", style: TextStyle(color: Colors.white)),
               ),
@@ -431,7 +431,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
                                         horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: active == entry.key
-                                          ? const Color(0xFFEA0180)
+                                          ? const Color(0xFF7A0E2E)
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
@@ -442,7 +442,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
                                         fontWeight: FontWeight.w600,
                                         color: active == entry.key
                                             ? Colors.white
-                                            : const Color(0xFFEA0180),
+                                            : const Color(0xFF7A0E2E),
                                       ),
                                     ),
                                   ),

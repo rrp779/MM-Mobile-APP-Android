@@ -94,7 +94,7 @@ class _FilterScreenState extends State<FilterScreen> {
           ),
           trailing: Checkbox(
             value: isSelected,
-            activeColor: const Color(0xFFEA0180),
+            activeColor: const Color(0xFF7A0E2E),
             onChanged: (_) {
               setState(() {
                 if (isSelected) {
@@ -120,7 +120,7 @@ class _FilterScreenState extends State<FilterScreen> {
           title: Text(label),
           trailing: Checkbox(
             value: isSelected,
-            activeColor: const Color(0xFFEA0180),
+            activeColor: const Color(0xFF7A0E2E),
             onChanged: (_) {
               setState(() {
                 if (isSelected) {
@@ -190,7 +190,7 @@ class _FilterScreenState extends State<FilterScreen> {
                         fontWeight:
                         selected ? FontWeight.bold : FontWeight.normal,
                         color: selected
-                            ? const Color(0xFFEA0180)
+                            ? const Color(0xFF7A0E2E)
                             : Colors.black,
                       ),
                     ),
@@ -270,7 +270,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFEA0180), // ✅ BG
+                            backgroundColor: const Color(0xFF7A0E2E), // ✅ BG
                             foregroundColor: Colors.white, // ✅ TEXT
                           ),
                           onPressed: () {

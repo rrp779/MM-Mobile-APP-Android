@@ -552,7 +552,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       height: 48,
                       child: CircularProgressIndicator(
                         strokeWidth: 3.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFEA0180)),
+                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7A0E2E)),
                       ),
                     ),
                   ),
@@ -739,7 +739,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFEA0180),
+                              color: Color(0xFF7A0E2E),
                             ),
                           ),
                         ],
@@ -783,7 +783,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Icon(
                           Icons.shopping_bag_outlined,
                           size: 20,
-                          color: Color(0xFFEA0180),
+                          color: Color(0xFF7A0E2E),
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -904,7 +904,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Icon(
                           Icons.location_on_outlined,
                           size: 20,
-                          color: Color(0xFFEA0180),
+                          color: Color(0xFF7A0E2E),
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -981,7 +981,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Icon(
                           Icons.receipt_outlined,
                           size: 20,
-                          color: Color(0xFFEA0180),
+                          color: Color(0xFF7A0E2E),
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -1019,7 +1019,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               // 5. Action Buttons
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEA0180),
+                  backgroundColor: const Color(0xFF7A0E2E),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1048,7 +1048,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  side: const BorderSide(color: Color(0xFFEA0180)),
+                  side: const BorderSide(color: Color(0xFF7A0E2E)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1059,7 +1059,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: const Text(
                   "Continue Shopping",
                   style: TextStyle(
-                    color: Color(0xFFEA0180),
+                    color: Color(0xFF7A0E2E),
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1144,7 +1144,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEA0180),
+                  backgroundColor: const Color(0xFF7A0E2E),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -1468,7 +1468,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           const SizedBox(width: 10),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEA0180),
+                              backgroundColor: const Color(0xFF7A0E2E),
                             ),
                             onPressed: () {
                               applyManualCoupon();
@@ -1489,7 +1489,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         child: const Text(
                           "View Available Coupons",
                           style: TextStyle(
-                            color: Color(0xFFEA0180),
+                            color: Color(0xFF7A0E2E),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1667,7 +1667,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEA0180),
+                      backgroundColor: const Color(0xFF7A0E2E),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 30,
                         vertical: 14,

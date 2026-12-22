@@ -265,7 +265,7 @@ class _MyAppState extends State<MyApp> {
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFFEA0180),
+            backgroundColor: const Color(0xFF7A0E2E),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 4),
             action: SnackBarAction(

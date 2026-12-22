@@ -214,7 +214,7 @@ mutation customerDefaultAddressUpdate($accessToken: String!, $addressId: ID!) {
                 child: const Text(
                   "Add Address",
                   style: TextStyle(
-                    color: Color(0xFFEA0180),
+                    color: Color(0xFF7A0E2E),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -242,7 +242,7 @@ mutation customerDefaultAddressUpdate($accessToken: String!, $addressId: ID!) {
                           const SizedBox(height: 12),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEA0180),
+                              backgroundColor: const Color(0xFF7A0E2E),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -272,7 +272,7 @@ mutation customerDefaultAddressUpdate($accessToken: String!, $addressId: ID!) {
                             const SizedBox(height: 12),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFEA0180),
+                                backgroundColor: const Color(0xFF7A0E2E),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -335,7 +335,7 @@ mutation customerDefaultAddressUpdate($accessToken: String!, $addressId: ID!) {
 
                       border: Border.all(
                         color: isSelected
-                            ? const Color(0xFFEA0180)
+                            ? const Color(0xFF7A0E2E)
                             : Colors.grey.shade300,
                         width: 1.2,
                       ),
@@ -384,12 +384,12 @@ mutation customerDefaultAddressUpdate($accessToken: String!, $addressId: ID!) {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFFEA0180)
+                                  ? const Color(0xFF7A0E2E)
                                   : Colors.grey,
                               width: 2,
                             ),
                             color: isSelected
-                                ? const Color(0xFFEA0180)
+                                ? const Color(0xFF7A0E2E)
                                 : Colors.transparent,
                           ),
                           child: isSelected

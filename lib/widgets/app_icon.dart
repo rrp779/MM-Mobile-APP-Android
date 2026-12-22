@@ -20,7 +20,7 @@ class AppIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ??
-        (isActive ? const Color(0xFFEA0180) : null);
+        (isActive ? const Color(0xFF7A0E2E) : null);
 
     return SvgPicture.asset(
       isActive ? filledPath : outlinePath,

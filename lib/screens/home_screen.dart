@@ -165,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           SafeArea(
             child: RefreshIndicator(
-              color: const Color(0xFF1E73BE),
+              color: const Color(0xFF7A0E2E),
               onRefresh: () async {
                 final provider = context.read<HomeProvider>();
                 // FIXED: Added forceRefresh: true
@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ? const Center(
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation(Color(0xFFE91E79)),
+                        valueColor: AlwaysStoppedAnimation(Color(0xFF7A0E2E)),
                       ),
                     )
                   : CustomScrollView(
@@ -963,7 +963,7 @@ class _HomeScreenState extends State<HomeScreen>
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFFEA0180),
+            color: const Color(0xFF7A0E2E),
           ),
         ),
       ],

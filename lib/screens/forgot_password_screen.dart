@@ -115,7 +115,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             },
             child: const Text(
               "OK",
-              style: TextStyle(color: Color(0xFFEA0180), fontWeight: FontWeight.bold),
+              style: TextStyle(color: Color(0xFF7A0E2E), fontWeight: FontWeight.bold),
             ),
           )
         ],
@@ -140,7 +140,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFEA0180), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF7A0E2E), width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -309,7 +309,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Password updated successfully! Welcome back."),
-          backgroundColor: Color(0xFFEA0180),
+          backgroundColor: Color(0xFF7A0E2E),
           duration: Duration(seconds: 3),
         ),
       );
@@ -401,7 +401,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               color: isCompleted
                   ? Colors.green
                   : isActive
-                      ? const Color(0xFFEA0180)
+                      ? const Color(0xFF7A0E2E)
                       : const Color(0xFFF0F0F0),
             ),
             child: Center(
@@ -423,7 +423,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? const Color(0xFFEA0180) : Colors.grey[600],
+              color: isActive ? const Color(0xFF7A0E2E) : Colors.grey[600],
             ),
           ),
         ],
@@ -456,7 +456,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             child: const Icon(
               Icons.lock_reset_rounded,
-              color: Color(0xFFEA0180),
+              color: Color(0xFF7A0E2E),
               size: 40,
             ),
           ),
@@ -523,7 +523,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: ElevatedButton(
               onPressed: _loading ? null : _sendOtp,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEA0180),
+                backgroundColor: const Color(0xFF7A0E2E),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -637,7 +637,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ? "Resend OTP in ${_resendCountdown}s"
                       : "Resend OTP",
                   style: TextStyle(
-                    color: _resendCountdown == 0 ? const Color(0xFFEA0180) : Colors.grey,
+                    color: _resendCountdown == 0 ? const Color(0xFF7A0E2E) : Colors.grey,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -652,7 +652,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: ElevatedButton(
               onPressed: _loading ? null : _verifyOtp,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEA0180),
+                backgroundColor: const Color(0xFF7A0E2E),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -694,7 +694,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             child: const Icon(
               Icons.lock_outline_rounded,
-              color: Color(0xFFEA0180),
+              color: Color(0xFF7A0E2E),
               size: 40,
             ),
           ),
@@ -803,7 +803,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: ElevatedButton(
               onPressed: _loading ? null : _resetPasswordAndLogin,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEA0180),
+                backgroundColor: const Color(0xFF7A0E2E),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

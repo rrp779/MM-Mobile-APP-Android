@@ -37,13 +37,13 @@ class CartPage extends StatelessWidget {
       body: cart.isLoading && cart.lines.isEmpty
           ? const Center(
               child: CircularProgressIndicator(
-                color: Color(0xFFEA0180),
+                color: Color(0xFF7A0E2E),
               ),
             )
           : cart.lines.isEmpty
               ? RefreshIndicator(
                   onRefresh: () => cart.fetchCart(),
-                  color: const Color(0xFFEA0180),
+                  color: const Color(0xFF7A0E2E),
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: Container(
@@ -63,7 +63,7 @@ class CartPage extends StatelessWidget {
                             child: const Icon(
                               Icons.shopping_bag_outlined,
                               size: 46,
-                              color: Color(0xFFEA0180),
+                              color: Color(0xFF7A0E2E),
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -95,7 +95,7 @@ class CartPage extends StatelessWidget {
                               );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEA0180),
+                              backgroundColor: const Color(0xFF7A0E2E),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 28,
                                 vertical: 12,
@@ -120,7 +120,7 @@ class CartPage extends StatelessWidget {
                 )
               : RefreshIndicator(
                   onRefresh: () => cart.fetchCart(),
-                  color: const Color(0xFFEA0180),
+                  color: const Color(0xFF7A0E2E),
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: 160),
@@ -612,7 +612,7 @@ class CartPage extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEA0180),
+                backgroundColor: const Color(0xFF7A0E2E),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

@@ -7,7 +7,7 @@ const bool kEnableWinterTheme = true;
 
 /// Primary brand accent color (Christmas Maroon when seasonal theme is enabled, Pink otherwise).
 const Color kAppPrimaryColor =
-    kEnableWinterTheme ? Color(0xFF7A0E2E) : Color(0xFFEA0180);
+    kEnableWinterTheme ? Color(0xFF7A0E2E) : Color(0xFF7A0E2E);
 
 class WinterSnowOverlay extends StatefulWidget {
   final int flakeCount;
@@ -161,7 +161,7 @@ class _SnowPainter extends CustomPainter {
       final rotation = f.phase + progress * pi * 2 * f.rotationSpeed;
 
       // Subtle icy-blue halo so white crystals stay crisp on white backgrounds
-      shadowPaint.color = const Color(0xFF1E73BE).withValues(alpha: f.opacity * 0.25);
+      shadowPaint.color = const Color(0xFF7A0E2E).withValues(alpha: f.opacity * 0.25);
       _drawCrystal(canvas, center, f.radius, rotation, shadowPaint);
 
       // Crisp white snowflake crystal
