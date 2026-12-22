@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 /// and disable the falling snow overlay.
 const bool kEnableWinterTheme = true;
 
-/// Primary brand accent color (Winter Blue when winter theme is enabled, Pink otherwise).
+/// Primary brand accent color (Christmas Maroon when seasonal theme is enabled, Pink otherwise).
 const Color kAppPrimaryColor =
-    kEnableWinterTheme ? Color(0xFF1E73BE) : Color(0xFFEA0180);
+    kEnableWinterTheme ? Color(0xFF7A0E2E) : Color(0xFFEA0180);
 
 class WinterSnowOverlay extends StatefulWidget {
   final int flakeCount;

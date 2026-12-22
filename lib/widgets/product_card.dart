@@ -330,9 +330,9 @@ class _ProductCardState extends State<ProductCard> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF5F9),
+                      color: const Color(0xFFFFFBEB),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFFFCE7F3)),
+                      border: Border.all(color: const Color(0xFFFDE68A)),
                     ),
                     child: Text(
                       'Earn ${product.price.round()} pts',
@@ -341,7 +341,7 @@ class _ProductCardState extends State<ProductCard> {
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFE91E79),
+                        color: Color(0xFF92400E),
                       ),
                     ),
                   ),
