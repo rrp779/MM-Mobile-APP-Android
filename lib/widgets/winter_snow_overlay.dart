@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Toggle this to false after winter to switch the entire app back to pink
 /// and disable the falling snow overlay.
-const bool kEnableWinterTheme = false;
+const bool kEnableWinterTheme = true;
 
 /// Primary brand accent color (Christmas Maroon when seasonal theme is enabled, Pink otherwise).
 const Color kAppPrimaryColor =
