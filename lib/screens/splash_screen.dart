@@ -223,7 +223,7 @@ class _SplashScreenState extends State<SplashScreen>
                             height: 8,
                             decoration: BoxDecoration(
                               color:
-                                  const Color(0xFF7A0E2E).withOpacity(opacity),
+                                  const Color(0xFFEA0180).withOpacity(opacity),
                               shape: BoxShape.circle,
                             ),
                           ),

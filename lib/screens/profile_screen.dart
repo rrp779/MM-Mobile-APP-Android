@@ -168,7 +168,7 @@ class _AccountPageState extends State<AccountPage> {
           //   padding: const EdgeInsets.all(16),
           //   decoration: BoxDecoration(
           //     gradient: const LinearGradient(
-          //       colors: [Color(0xFF7A0E2E), Color(0xFFFF8ACD)],
+          //       colors: [Color(0xFFEA0180), Color(0xFFFF8ACD)],
           //     ),
           //     borderRadius: BorderRadius.circular(12),
           //   ),
@@ -308,7 +308,7 @@ class _AccountPageState extends State<AccountPage> {
           /// LOGOUT
           ListTile(
             leading: ColorFiltered(
-              colorFilter: const ColorFilter.mode( Color(0xFF7A0E2E),
+              colorFilter: const ColorFilter.mode( Color(0xFFEA0180),
                 BlendMode.srcIn, ),
               child: const SizedBox(
                 width: 22,
@@ -324,7 +324,7 @@ class _AccountPageState extends State<AccountPage> {
             const Text(
               "Logout",
               style: TextStyle(
-                  color: Color(0xFF7A0E2E),
+                  color: Color(0xFFEA0180),
                   fontSize: 16
               ),
             ),
